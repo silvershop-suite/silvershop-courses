@@ -1,0 +1,38 @@
+---
+Name: silvershop-courses
+After:
+  - silvershop-config
+  - '#silvershop-stock'
+---
+SilverShop\Model\OrderItem:
+  extensions:
+    - SilverShop\Courses\Extension\OrderItemCoursesExtension
+  # Show the booked attendees as a column on the CMS order's item grid (the organiser's roster). Config
+  # inheritance merges this down to every subclass OrderItem (Product/Variation), so a course line shows it.
+  summary_fields:
+    CourseAttendeesCMSSummary: 'Attendees'
+  casting:
+    CourseAttendeesCMSSummary: 'Text'
+
+SilverShop\Model\Order:
+  extensions:
+    - SilverShop\Courses\Extension\OrderCoursesExtension
+
+SilverShop\Courses\Page\CourseProduct:
+  extensions:
+    # Marks a course not-shippable. Only ever invoked by silvershop/shippability, so it is a guarded no-op
+    # without that module (no hard dependency).
+    - SilverShop\Courses\Extension\CourseShippabilityExtension
+---
+Name: silvershop-courses-checkout
+After: '#silvershop-courses'
+---
+# Core's SinglePageCheckoutComponentConfig hard-codes its component list with no add-component hook. As the
+# shipping-myparcel module proved, appending via an Injector `calls:` entry composes with any other module's
+# `class:` override or `calls:` (the config is created through the Injector, then addComponent() runs on it) —
+# so no silvershop/core edit is needed. Inserted before the order Notes component. The component renders nothing
+# unless the cart holds a course line, so this is a safe no-op for an ordinary order.
+SilverStripe\Core\Injector\Injector:
+  SilverShop\Checkout\SinglePageCheckoutComponentConfig:
+    calls:
+      - [ addComponent, [ '%$SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent', 'SilverShop\Checkout\Component\Notes' ] ]

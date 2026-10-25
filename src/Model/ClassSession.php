@@ -1,0 +1,249 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SilverShop\Courses\Model;
+
+use SilverShop\Model\Variation\Variation;
+use SilverStripe\Forms\CheckboxField;
+use SilverStripe\Forms\DatetimeField;
+use SilverStripe\Forms\DropdownField;
+use SilverStripe\Forms\FieldList;
+use SilverStripe\Forms\LiteralField;
+use SilverStripe\Forms\NumericField;
+use SilverStripe\Forms\TextField;
+use SilverStripe\ORM\FieldType\DBDatetime;
+
+/**
+ * A scheduled, seat-limited occurrence of a {@link CourseProduct} — the Tuesday 19:00 pottery class, the
+ * 12 November workshop. It is the thing the customer actually books.
+ *
+ * MODELLING DECISION (plan open question Q1): a session is a {@link Variation} subtype, not a dedicated child
+ * buyable. This is the maximum-reuse option and it is chosen deliberately:
+ *
+ *  - A Variation already *is* a {@link \SilverShop\Model\Buyable}, so a session goes in the cart, is priced, taxed,
+ *    invoiced and placed with no new commerce machinery.
+ *  - Cart lines auto-split per session on {@link \SilverShop\Model\Variation\OrderItem::$buyable_relationship}
+ *    (ProductVariationID) — two different dates are two lines with zero extra code.
+ *  - silvershop/stock already applies to Variation, so SEATS = this session's stock and overbooking is prevented
+ *    by the existing cart-reservation-aware guard — the single biggest reuse in the module.
+ *  - silvershop/stock-alerts already treats any Variation as a valid alert subject, so the WAITLIST is the
+ *    back-in-stock engine with nothing new to wire.
+ *
+ * The cost of the Variation base — that it models attribute tuples (Size × Colour) and presents as a matrix — is
+ * paid back here: this subclass carries real date/online/venue fields, overrides {@see getTitle()} to read as a
+ * schedule, and {@link CourseProduct} replaces the attribute-matrix CMS grid with a session schedule grid.
+ *
+ * @property ?string $StartDateTime
+ * @property ?string $EndDateTime
+ * @property bool $IsOnline
+ * @property ?string $JoinLink
+ * @property int $LocationID
+ * @method CourseLocation Location()
+ */
+class ClassSession extends Variation
+{
+    private static string $table_name = 'SilverShop_ClassSession';
+
+    private static string $singular_name = 'Session';
+
+    private static string $plural_name = 'Sessions';
+
+    private static array $db = [
+        'StartDateTime' => 'Datetime',
+        'EndDateTime' => 'Datetime',
+        'IsOnline' => 'Boolean',
+        'JoinLink' => 'Varchar(512)',
+    ];
+
+    private static array $has_one = [
+        'Location' => CourseLocation::class,
+    ];
+
+    private static string $default_sort = 'StartDateTime';
+
+    private static array $summary_fields = [
+        'SessionLabel' => 'When',
+        'FormatLabel' => 'Format',
+        'Price' => 'Price',
+    ];
+
+    private static array $casting = [
+        'SessionLabel' => 'Varchar',
+        'FormatLabel' => 'Varchar',
+        'Title' => 'Varchar',
+    ];
+
+    /**
+     * ICU pattern for human session labels (title, summary, emails). Locale-aware via DBDatetime::Format().
+     */
+    private static string $label_format = 'EEE d MMM y, HH:mm';
+
+    /**
+     * Present the session with its real date/online/venue fields instead of the attribute-tuple matrix the
+     * Variation base scaffolds. Price is kept (inherited pricing); stock/materials still contribute via the
+     * updateCMSFields extension pass fired at the end.
+     */
+    public function getCMSFields(): FieldList
+    {
+        $fieldList = FieldList::create(
+            DatetimeField::create('StartDateTime', _t(__CLASS__ . '.StartDateTime', 'Starts')),
+            DatetimeField::create('EndDateTime', _t(__CLASS__ . '.EndDateTime', 'Ends')),
+            TextField::create('Price', _t('SilverShop\Page\Product.db_BasePrice', 'Price')),
+            TextField::create('InternalItemID', _t('SilverShop\Page\Product.Code', 'Product Code'))
+                ->setDescription(_t(
+                    __CLASS__ . '.CodeDesc',
+                    'Optional booking code for this session. Leave blank to auto-generate.'
+                )),
+            CheckboxField::create('IsOnline', _t(__CLASS__ . '.IsOnline', 'This session is online')),
+            TextField::create('JoinLink', _t(__CLASS__ . '.JoinLink', 'Online join link'))
+                ->setDescription(_t(
+                    __CLASS__ . '.JoinLinkDesc',
+                    'The meeting URL (Zoom/Teams/Meet) for an online session. Shared with attendees after payment.'
+                )),
+            DropdownField::create('LocationID', _t(__CLASS__ . '.Location', 'Venue (on-location)'))
+                ->setSource(CourseLocation::get()->map('ID', 'Title')->toArray())
+                ->setEmptyString(_t(__CLASS__ . '.LocationEmpty', '(none — online or TBC)')),
+        );
+
+        if (!$this->isInDB()) {
+            $fieldList->unshift(LiteralField::create(
+                'sessionsavefirst',
+                '<p class="message notice">' . _t(
+                    __CLASS__ . '.SaveFirst',
+                    'Set the date and price, then Save. Seats are set in the "Seats" column of the course\'s '
+                    . 'Sessions tab (requires silvershop/stock).'
+                ) . '</p>'
+            ));
+        }
+
+        // Let optional modules enrich the session edit form — silvershop/stock contributes a seats/stock grid,
+        // silvershop/downloads a per-session materials grid. A no-op when neither is installed.
+        $this->extend('updateCMSFields', $fieldList);
+
+        return $fieldList;
+    }
+
+    /**
+     * A human label for this session: its start (and end time when same-day), suffixed with the format.
+     * Overrides the Variation attribute-tuple title entirely — a course session has no attribute values to glue.
+     */
+    public function getTitle()
+    {
+        $label = $this->getSessionLabel();
+        if ($label === '') {
+            $label = _t(__CLASS__ . '.Untitled', 'Session');
+        }
+
+        $title = $label;
+        $this->extend('updateTitle', $title);
+
+        return $title;
+    }
+
+    /**
+     * The date/time portion of the label, e.g. "Tue 12 Nov 2026, 19:00–21:00" or "Tue 12 Nov 2026, 19:00".
+     */
+    public function getSessionLabel(): string
+    {
+        $start = $this->getStartDateTimeObject();
+        if (!$start) {
+            return '';
+        }
+
+        $format = (string) static::config()->get('label_format');
+        $label = (string) $start->Format($format);
+
+        $end = $this->getEndDateTimeObject();
+        if ($end && $end->getValue() > $start->getValue()) {
+            // Same calendar day: show only the end time; otherwise the full end label.
+            $endLabel = $start->Format('yyyy-MM-dd') === $end->Format('yyyy-MM-dd')
+                ? (string) $end->Format('HH:mm')
+                : (string) $end->Format($format);
+            $label .= '–' . $endLabel;
+        }
+
+        return $label;
+    }
+
+    /**
+     * Short format badge for grids and the storefront picker.
+     */
+    public function getFormatLabel(): string
+    {
+        if ((bool) $this->IsOnline) {
+            return _t(__CLASS__ . '.FormatOnline', 'Online');
+        }
+
+        if ($this->LocationID && $this->Location()->exists()) {
+            return (string) $this->Location()->Title;
+        }
+
+        return _t(__CLASS__ . '.FormatOnLocation', 'On location');
+    }
+
+    public function getStartDateTimeObject(): ?DBDatetime
+    {
+        if (!$this->StartDateTime) {
+            return null;
+        }
+        /** @var DBDatetime $field */
+        $field = $this->dbObject('StartDateTime');
+
+        return $field;
+    }
+
+    public function getEndDateTimeObject(): ?DBDatetime
+    {
+        if (!$this->EndDateTime) {
+            return null;
+        }
+        /** @var DBDatetime $field */
+        $field = $this->dbObject('EndDateTime');
+
+        return $field;
+    }
+
+    /**
+     * Whether this session's start is in the future (registration is only meaningful for upcoming dates).
+     */
+    public function isUpcoming(): bool
+    {
+        $start = $this->getStartDateTimeObject();
+
+        return $start !== null && $start->getValue() > DBDatetime::now()->getValue();
+    }
+
+    /**
+     * A one-line venue/online rendering for emails, the .ics LOCATION and the order-line snapshot.
+     */
+    public function getLocationSummary(): string
+    {
+        if ((bool) $this->IsOnline) {
+            $online = _t(__CLASS__ . '.FormatOnline', 'Online');
+
+            return $this->JoinLink ? $online . ': ' . $this->JoinLink : $online;
+        }
+
+        if ($this->LocationID && $this->Location()->exists()) {
+            return $this->Location()->getFullLocation();
+        }
+
+        return '';
+    }
+
+    protected function onBeforeWrite(): void
+    {
+        parent::onBeforeWrite();
+
+        // Give the session a stable booking code if the merchant left it blank (mirrors how core auto-codes
+        // generated variations: InternalItemID = product code + variation id).
+        if (!$this->InternalItemID && $this->ProductID && $this->isInDB()) {
+            $product = $this->Product();
+            $prefix = ($product && $product->exists() && $product->InternalItemID)
+                ? $product->InternalItemID
+                : 'SESSION';
+            $this->InternalItemID = $prefix . '-' . $this->ID;
+        }
+    }
+}

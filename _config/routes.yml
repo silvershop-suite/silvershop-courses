@@ -1,0 +1,7 @@
+---
+Name: silvershop-courses-routes
+After: '#rootroutes'
+---
+SilverStripe\Control\Director:
+  rules:
+    'course-calendar': 'SilverShop\Courses\Control\CourseCalendarController'
