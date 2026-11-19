@@ -7,7 +7,7 @@ fr:
     FormatOnLocation: 'Sur place'
     FormatOnline: 'En ligne'
     FormatHybrid: 'Hybride (les deux)'
-    FormatDesc: 'Comment ce cours se déroule. Un cours n''est jamais expédié ; le paiement ignore l''adresse de livraison (nécessite silvershop/shippability).'
+    FormatDesc: 'Comment ce cours se déroule. Un cours n''est jamais expédié ; le paiement ignore l''adresse de livraison (nécessite silvershop-suite/shippability).'
     IsSelfPaced: 'À votre rythme (pas de séances fixes)'
     IsSelfPacedDesc: 'Si activé, ce cours n''a pas de séances programmées — l''achat donne un accès immédiat aux supports du cours. Laissez décoché pour vendre des places aux séances ci-dessous.'
     SaveFirst: 'Enregistrez d''abord ce cours, puis ajoutez ses séances dans l''onglet « Séances ».'

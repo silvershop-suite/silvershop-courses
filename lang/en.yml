@@ -7,7 +7,7 @@ en:
     FormatOnLocation: 'On location'
     FormatOnline: 'Online'
     FormatHybrid: 'Hybrid (both)'
-    FormatDesc: 'How this course runs. A course is never shipped; checkout skips the shipping address (requires silvershop/shippability).'
+    FormatDesc: 'How this course runs. A course is never shipped; checkout skips the shipping address (requires silvershop-suite/shippability).'
     IsSelfPaced: 'Self-paced (no fixed sessions)'
     IsSelfPacedDesc: 'When on, this course has no scheduled sessions — buying it grants immediate access to the course materials. Leave off to sell seats at the sessions below.'
     SaveFirst: 'Save this course first, then add its sessions on the "Sessions" tab.'

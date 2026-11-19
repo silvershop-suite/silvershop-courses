@@ -27,7 +27,7 @@ use SilverStripe\ORM\FieldType\DBDatetime;
  *    (ProductVariationID) — two different dates are two lines with zero extra code.
  *  - silvershop/stock already applies to Variation, so SEATS = this session's stock and overbooking is prevented
  *    by the existing cart-reservation-aware guard — the single biggest reuse in the module.
- *  - silvershop/stock-alerts already treats any Variation as a valid alert subject, so the WAITLIST is the
+ *  - silvershop-suite/stock-alerts already treats any Variation as a valid alert subject, so the WAITLIST is the
  *    back-in-stock engine with nothing new to wire.
  *
  * The cost of the Variation base — that it models attribute tuples (Size × Colour) and presents as a matrix — is
@@ -118,7 +118,7 @@ class ClassSession extends Variation
         }
 
         // Let optional modules enrich the session edit form — silvershop/stock contributes a seats/stock grid,
-        // silvershop/downloads a per-session materials grid. A no-op when neither is installed.
+        // silvershop-suite/downloads a per-session materials grid. A no-op when neither is installed.
         $this->extend('updateCMSFields', $fieldList);
 
         return $fieldList;

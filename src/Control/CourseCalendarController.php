@@ -14,7 +14,7 @@ use SilverStripe\Core\Injector\Injector;
 
 /**
  * Serves the .ics calendar invite for a booked course line through a per-line token, so an "Add to calendar" link
- * works without a login (mirroring silvershop/downloads' guest-token serve). The token is minted on placement and
+ * works without a login (mirroring silvershop-suite/downloads' guest-token serve). The token is minted on placement and
  * stored on the order line (see {@link \SilverShop\Courses\Extension\OrderItemCoursesExtension}).
  */
 class CourseCalendarController extends Controller

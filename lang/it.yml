@@ -7,7 +7,7 @@ it:
     FormatOnLocation: 'In presenza'
     FormatOnline: 'Online'
     FormatHybrid: 'Ibrido (entrambi)'
-    FormatDesc: 'Come si svolge questo corso. Un corso non viene mai spedito; il checkout salta l''indirizzo di spedizione (richiede silvershop/shippability).'
+    FormatDesc: 'Come si svolge questo corso. Un corso non viene mai spedito; il checkout salta l''indirizzo di spedizione (richiede silvershop-suite/shippability).'
     IsSelfPaced: 'A ritmo libero (nessuna sessione fissa)'
     IsSelfPacedDesc: 'Se attivo, questo corso non ha sessioni programmate: l''acquisto dà accesso immediato ai materiali del corso. Lascia disattivato per vendere posti nelle sessioni qui sotto.'
     SaveFirst: 'Salva prima questo corso, poi aggiungi le sue sessioni nella scheda "Sessioni".'

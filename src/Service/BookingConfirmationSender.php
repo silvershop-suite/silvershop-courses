@@ -17,7 +17,7 @@ use SilverStripe\SiteConfig\SiteConfig;
  * Sends the booking-confirmation email for a paid order that contains course lines, with the .ics calendar invite
  * attached and an "add to calendar" link per session.
  *
- * Self-contained: it does not depend on silvershop/order-notifications (reminders are a v2 integration) and uses
+ * Self-contained: it does not depend on silvershop-suite/order-notifications (reminders are a v2 integration) and uses
  * its own sender resolution, so it works on a bare core install. Every step is guarded; a failure here never
  * disturbs the settled payment.
  */

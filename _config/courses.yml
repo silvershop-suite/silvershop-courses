@@ -20,7 +20,7 @@ SilverShop\Model\Order:
 
 SilverShop\Courses\Page\CourseProduct:
   extensions:
-    # Marks a course not-shippable. Only ever invoked by silvershop/shippability, so it is a guarded no-op
+    # Marks a course not-shippable. Only ever invoked by silvershop-suite/shippability, so it is a guarded no-op
     # without that module (no hard dependency).
     - SilverShop\Courses\Extension\CourseShippabilityExtension
 ---

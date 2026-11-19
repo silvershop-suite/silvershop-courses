@@ -28,9 +28,9 @@ use Symbiote\GridFieldExtensions\GridFieldOrderableRows;
  *
  *  - One or more {@link ClassSession}s (dated, seat-limited, online or on-location). A session is a
  *    {@link \SilverShop\Model\Variation\Variation} subtype, so seats ride silvershop/stock and the waitlist rides
- *    silvershop/stock-alerts with nothing extra to wire (see {@link ClassSession}).
+ *    silvershop-suite/stock-alerts with nothing extra to wire (see {@link ClassSession}).
  *  - A self-paced mode (no sessions): the course is a plain buyable — buy → access to materials via
- *    silvershop/downloads.
+ *    silvershop-suite/downloads.
  *
  * It is deliberately NOT a Learning Management System: no lessons, drip, quizzes, progress or certificates. Those
  * are left to a dedicated LMS reached through the onCourseAccessGranted seam
@@ -96,7 +96,7 @@ class CourseProduct extends Product
             ])->setDescription(_t(
                 __CLASS__ . '.FormatDesc',
                 'How this course runs. A course is never shipped; checkout skips the shipping address '
-                . '(requires silvershop/shippability).'
+                . '(requires silvershop-suite/shippability).'
             )),
             CheckboxField::create('IsSelfPaced', _t(__CLASS__ . '.IsSelfPaced', 'Self-paced (no fixed sessions)'))
                 ->setDescription(_t(

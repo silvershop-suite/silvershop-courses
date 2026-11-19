@@ -12,7 +12,7 @@ use SilverStripe\Security\PermissionProvider;
 /**
  * A physical venue for an on-location {@link ClassSession} — the where of a workshop or class.
  *
- * Deliberately a small, dependency-free model so on-location courses work without silvershop/click-and-collect.
+ * Deliberately a small, dependency-free model so on-location courses work without silvershop-suite/click-and-collect.
  * When that module is installed a project may prefer its richer PickupLocation; this stays the zero-dependency
  * default and the two never conflict (a session points at one CourseLocation via has_one).
  *

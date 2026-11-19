@@ -7,7 +7,7 @@ de:
     FormatOnLocation: 'Vor Ort'
     FormatOnline: 'Online'
     FormatHybrid: 'Hybrid (beides)'
-    FormatDesc: 'Wie dieser Kurs stattfindet. Ein Kurs wird nie versandt; die Kasse überspringt die Lieferadresse (erfordert silvershop/shippability).'
+    FormatDesc: 'Wie dieser Kurs stattfindet. Ein Kurs wird nie versandt; die Kasse überspringt die Lieferadresse (erfordert silvershop-suite/shippability).'
     IsSelfPaced: 'Selbstlernkurs (keine festen Termine)'
     IsSelfPacedDesc: 'Wenn aktiviert, hat dieser Kurs keine geplanten Termine — der Kauf gewährt sofortigen Zugang zu den Kursmaterialien. Deaktiviert lassen, um Plätze für die Termine unten zu verkaufen.'
     SaveFirst: 'Speichern Sie diesen Kurs zuerst und fügen Sie dann auf dem Tab „Termine“ die Termine hinzu.'

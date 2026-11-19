@@ -8,12 +8,12 @@ history) with no new machinery. What this module adds is the *booking* layer:
   its own price and seat capacity.
 - **Seats = stock** — seat capacity and overbooking prevention ride [`silvershop/stock`](https://github.com/silvershop-suite/silvershop-stock).
 - **Waitlist** — a full session's "join the waitlist" rides the back-in-stock engine in
-  [`silvershop/stock-alerts`](https://github.com/silvershop-suite/silvershop-stock-alerts).
+  [`silvershop-suite/stock-alerts`](https://github.com/silvershop-suite/silvershop-stock-alerts).
 - **Per-seat attendee capture at checkout** — a name/email per booked seat, so a qty-3 booking names three people.
 - **Booking confirmation email + `.ics`** — a calendar invite is generated and attached, with a tokenised
   "Add to calendar" link.
 - **Course materials** — gated downloadable files via
-  [`silvershop/downloads`](https://github.com/silvershop-suite/silvershop-downloads).
+  [`silvershop-suite/downloads`](https://github.com/silvershop-suite/silvershop-downloads).
 
 ## This module is NOT a Learning Management System
 
@@ -34,18 +34,18 @@ Everything below is **optional** (`suggest`) and consumed guarded, so courses wo
 | Module | What it adds to a course |
 |---|---|
 | `silvershop/stock` | Seat capacity per session + overbooking guard ("N seats left" / "sold out") |
-| `silvershop/stock-alerts` | Waitlist (back-in-stock, relabelled "join the waitlist") |
-| `silvershop/personalisation` | Shares the per-line order-item display idiom used for the attendee roster |
-| `silvershop/downloads` | Course materials (paid-grant gated files) |
-| `silvershop/shippability` | Marks a course not-shippable so checkout skips the shipping address |
-| `silvershop/order-notifications` | Session reminders (T-24h) on top of the built-in confirmation (v2) |
-| `silvershop/product-status` | Registration lead-time / "closes in N days" |
+| `silvershop-suite/stock-alerts` | Waitlist (back-in-stock, relabelled "join the waitlist") |
+| `silvershop-suite/personalisation` | Shares the per-line order-item display idiom used for the attendee roster |
+| `silvershop-suite/downloads` | Course materials (paid-grant gated files) |
+| `silvershop-suite/shippability` | Marks a course not-shippable so checkout skips the shipping address |
+| `silvershop-suite/order-notifications` | Session reminders (T-24h) on top of the built-in confirmation (v2) |
+| `silvershop-suite/product-status` | Registration lead-time / "closes in N days" |
 
 ## Modelling
 
 A **session is a `Variation` subtype** (`ClassSession extends SilverShop\Model\Variation\Variation`). This is the
 maximum-reuse choice: a variation already *is* a buyable, so cart lines split per session automatically, each session
-carries its own price and `canPurchase()`, and — decisively — `silvershop/stock` and `silvershop/stock-alerts`
+carries its own price and `canPurchase()`, and — decisively — `silvershop/stock` and `silvershop-suite/stock-alerts`
 already apply to variations, so **seats and the waitlist need no new plumbing**. The attribute-matrix CMS UI a
 variation normally gets is replaced by a session schedule grid, and the session carries real date/online/venue
 fields.

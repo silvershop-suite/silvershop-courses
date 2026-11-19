@@ -7,7 +7,7 @@ nl:
     FormatOnLocation: 'Op locatie'
     FormatOnline: 'Online'
     FormatHybrid: 'Hybride (beide)'
-    FormatDesc: 'Hoe deze cursus plaatsvindt. Een cursus wordt nooit verzonden; de afrekenstap slaat het verzendadres over (vereist silvershop/shippability).'
+    FormatDesc: 'Hoe deze cursus plaatsvindt. Een cursus wordt nooit verzonden; de afrekenstap slaat het verzendadres over (vereist silvershop-suite/shippability).'
     IsSelfPaced: 'Zelfstudie (geen vaste sessies)'
     IsSelfPacedDesc: 'Indien aan, heeft deze cursus geen geplande sessies — bij aankoop krijgt de klant direct toegang tot het cursusmateriaal. Laat uit om plaatsen bij de sessies hieronder te verkopen.'
     SaveFirst: 'Sla deze cursus eerst op en voeg daarna de sessies toe op het tabblad "Sessies".'

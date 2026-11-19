@@ -18,7 +18,7 @@ use SilverStripe\Model\List\ArrayList;
  *     "grant access on purchase") can enrol the buyer. This module ships no LMS; this is its single, documented
  *     content-delivery boundary.
  *  2. Sends the self-contained booking-confirmation email with the .ics calendar invite (config-gated). Reminders
- *     (T-24h) are deliberately left to silvershop/order-notifications as a v2 integration and are not sent here.
+ *     (T-24h) are deliberately left to silvershop-suite/order-notifications as a v2 integration and are not sent here.
  *
  * @extends Extension<\SilverShop\Model\Order>
  */
@@ -28,7 +28,7 @@ class OrderCoursesExtension extends Extension
 
     /**
      * Send the built-in booking-confirmation email (with .ics) when an order with course lines is paid. Turn off
-     * to let silvershop/order-notifications own the booking email instead.
+     * to let silvershop-suite/order-notifications own the booking email instead.
      */
     private static bool $send_booking_confirmation = true;
 
