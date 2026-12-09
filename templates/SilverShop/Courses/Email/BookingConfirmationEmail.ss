@@ -1,44 +1,30 @@
-<!DOCTYPE html>
-<html lang="$ContentLocale.ATT">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%t SilverShop\Courses\Service\BookingConfirmationSender.Title 'Your booking confirmation' %></title>
-</head>
-<body>
-    <h1><%t SilverShop\Courses\Service\BookingConfirmationSender.EmailHeading 'Your booking is confirmed' %></h1>
-
-    <% if $Order %>
-        <p><%t SilverShop\Courses\Service\BookingConfirmationSender.Reference 'Order reference: {ref}' ref=$Order.Reference %></p>
-    <% end_if %>
-
-    <% loop $CourseItems %>
-        <div class="course-booking">
-            <h2>$Product.Title</h2>
-            <p><strong><%t SilverShop\Courses\Model\ClassSession.WhenColumn 'When' %>:</strong> $SessionTitle</p>
-            <% if $SessionVenue %>
-                <p><strong><%t SilverShop\Courses\Model\ClassSession.Location 'Venue' %>:</strong> $SessionVenue</p>
-            <% end_if %>
-            <% if $SessionJoinLink %>
-                <p><strong><%t SilverShop\Courses\Model\ClassSession.JoinLink 'Online join link' %>:</strong>
-                    <a href="$SessionJoinLink">$SessionJoinLink</a></p>
-            <% end_if %>
-
-            <% if $AttendeeList %>
-                <p><strong><%t SilverShop\Courses\Extension\OrderItemCoursesExtension.Attendees 'Attendees' %>:</strong></p>
-                <ul>
-                    <% loop $AttendeeList %>
-                        <li>$Seat. $Summary</li>
-                    <% end_loop %>
-                </ul>
-            <% end_if %>
-
-            <% if $AddToCalendarLink %>
-                <p><a href="$AddToCalendarLink"><%t SilverShop\Courses\Service\BookingConfirmationSender.AddToCalendar 'Add to calendar' %></a></p>
-            <% end_if %>
-        </div>
-    <% end_loop %>
-
-    <p><%t SilverShop\Courses\Service\BookingConfirmationSender.Attached 'A calendar invite (.ics) is attached to this email.' %></p>
-</body>
-</html>
+<%-- Confirms a course booking, with the sessions and attendees; a calendar invite is attached.
+     Rides core's shared shop-email shell (SilverShop\Includes\OrderEmailHeader / OrderEmailFooter), so it has the
+     same header, footer and look as the other shop emails; overriding the shell restyles them all. --%>
+<% include SilverShop\Includes\OrderEmailHeader Modifier="course-booking" %>
+                        <tr>
+                            <th class="silvershop-email__title-cell" scope="col" colspan="2">
+                                <% if $SiteConfig.ShopEmailBrand %>$SiteConfig.ShopEmailBrand<% else %><span class="silvershop-email__brand">$SiteConfig.Title</span><% end_if %>
+                                <h1 class="silvershop-email__title"><%t SilverShop\Courses\Service\BookingConfirmationSender.EmailHeading 'Your booking is confirmed' %></h1>
+                            </th>
+                        </tr>
+                        <tr>
+                            <td class="silvershop-email__intro silvershop-typography" colspan="2">
+                                <% if $Order %><p><%t SilverShop\Courses\Service\BookingConfirmationSender.Reference 'Order reference: {ref}' ref=$Order.Reference %></p><% end_if %>
+                                <% loop $CourseItems %>
+                                    <div style="margin:14px 0;padding:12px 14px;border:1px solid #e5e5e5;background:#f8f8f8;">
+                                        <p style="margin:0 0 6px;"><strong>$Product.Title</strong></p>
+                                        <p style="margin:0;"><%t SilverShop\Courses\Model\ClassSession.WhenColumn 'When' %>: $SessionTitle</p>
+                                        <% if $SessionVenue %><p style="margin:0;"><%t SilverShop\Courses\Model\ClassSession.Location 'Venue' %>: $SessionVenue</p><% end_if %>
+                                        <% if $SessionJoinLink %><p style="margin:0;"><%t SilverShop\Courses\Model\ClassSession.JoinLink 'Online join link' %>: <a href="$SessionJoinLink">$SessionJoinLink</a></p><% end_if %>
+                                        <% if $AttendeeList %>
+                                            <p style="margin:8px 0 0;"><%t SilverShop\Courses\Extension\OrderItemCoursesExtension.Attendees 'Attendees' %>:</p>
+                                            <ul style="margin:4px 0 0;padding-left:18px;"><% loop $AttendeeList %><li>$Seat. $Summary</li><% end_loop %></ul>
+                                        <% end_if %>
+                                        <% if $AddToCalendarLink %><p style="margin:10px 0 0;"><a class="silvershop-email__btn" href="$AddToCalendarLink"><%t SilverShop\Courses\Service\BookingConfirmationSender.AddToCalendar 'Add to calendar' %></a></p><% end_if %>
+                                    </div>
+                                <% end_loop %>
+                                <p style="margin:18px 0 0;color:#888888;font-size:12px;"><%t SilverShop\Courses\Service\BookingConfirmationSender.Attached 'A calendar invite (.ics) is attached to this email.' %></p>
+                            </td>
+                        </tr>
+<% include SilverShop\Includes\OrderEmailFooter %>
