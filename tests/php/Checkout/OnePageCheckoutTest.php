@@ -54,6 +54,23 @@ class OnePageCheckoutTest extends CourseCheckoutTestCase
         $this->assertSame('bob@example.com', $this->inputs($this->field($item, 2, 'Email'))[0]['value'] ?? null);
     }
 
+    /**
+     * Core's plain one-page form: the attendees come before the terms, not after them.
+     */
+    public function testTheAttendeesComeBeforeTheTerms(): void
+    {
+        $this->terms();
+        [, $item] = $this->cart($this->classSession(), 1);
+
+        $html = (string) $this->get('checkout')->getBody();
+        $attendee = strpos($html, 'name="' . $this->field($item, 1, 'Name') . '"');
+        $terms = strpos($html, 'ReadTermsAndConditions');
+
+        $this->assertNotFalse($attendee);
+        $this->assertNotFalse($terms, 'the form has terms');
+        $this->assertLessThan($terms, $attendee);
+    }
+
     public function testACartWithoutCoursesIsUnchanged(): void
     {
         $product = Product::create();

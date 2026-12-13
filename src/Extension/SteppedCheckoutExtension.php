@@ -39,6 +39,34 @@ class SteppedCheckoutExtension extends Extension
      */
     private static string $step = 'auto';
 
+    /**
+     * Core's one-page form puts the attendee block after the terms (an Injector call can't place a component before one
+     * that is namespaced). Move it before them while both are at the top of the form; inside a section of the
+     * storefront checkout part it stays where it is.
+     */
+    public function updateOrderForm(Form $form): void
+    {
+        if (!$form instanceof CheckoutForm) {
+            return;
+        }
+        $fields = $form->Fields();
+        $block = null;
+        $terms = null;
+        foreach ($fields as $field) {
+            $name = (string) $field->getName();
+            if ($block === null && str_ends_with($name, CourseAttendeesCheckoutComponent::BLOCK)) {
+                $block = $field;
+            } elseif ($terms === null && str_ends_with($name, 'ReadTermsAndConditions')) {
+                $terms = $name;
+            }
+        }
+        if ($block === null || $terms === null) {
+            return;
+        }
+        $fields->removeByName((string) $block->getName());
+        $fields->insertBefore($terms, $block);
+    }
+
     public function updateContactDetailsForm(Form $form): void
     {
         $this->addToCheckoutForm($form, 'contactdetails');
