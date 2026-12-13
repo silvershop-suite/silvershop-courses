@@ -31,7 +31,7 @@ class StorefrontCheckoutTest extends CourseCheckoutTestCase
         ]);
     }
 
-    public function testTheBlockIsOneSectionOfTheOnePageFormBeforeTheTerms(): void
+    public function testTheBlockIsInTheContactSectionBeforeTheTerms(): void
     {
         [, $item] = $this->cart($this->classSession(), 2);
 
@@ -39,7 +39,7 @@ class StorefrontCheckoutTest extends CourseCheckoutTestCase
 
         $this->assertStringContainsString('data-silvershop-checkout', $body, 'the part is on');
         $this->assertCount(1, $this->inputs($this->field($item, 2, 'Email')));
-        $section = (int) strpos($body, 'silvershop-checkout-section--extra');
+        $section = (int) strpos($body, 'silvershop-checkout-section--contact');
         $heading = (int) strpos($body, 'Who is attending?');
         $seat = (int) strpos($body, 'attendee 1 of 2');
         $input = (int) strpos($body, 'name="' . $this->field($item, 1, 'Name') . '"');
