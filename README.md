@@ -27,7 +27,7 @@ Thinkific, Kajabi, Moodle) and connect it through the access-granted seam below.
 
 - PHP 8.3+
 - `silverstripe/framework` ^6, `silverstripe/cms` ^6
-- `silvershop/core` ^6.2
+- `silvershop/core` ^6.4
 
 Everything below is **optional** (`suggest`) and consumed guarded, so courses works with or without each:
 
@@ -85,6 +85,30 @@ SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
 SilverShop\Courses\Service\IcsGenerator:
   prodid: '-//Your Shop//Courses//EN'
 ```
+
+### Attendees at checkout
+
+The checkout asks a name (and email, per the config above) for every seat of every course line: a fieldset per seat,
+named after the session and the seat. Each error is shown at its field. A cart without a course line shows nothing.
+
+- **One-page checkout:** the block comes with core's checkout form (an Injector `calls:` entry in
+  `_config/courses.yml`).
+- **Stepped checkout:** `SteppedCheckoutExtension` puts the block on the contact details step when the checkout has
+  one, else on the delivery address step, else on the last step (before the order notes). Core validates and saves it
+  with that step; the summary sends the customer back to it while a seat has nobody (a seat added in the cart, for
+  example). Choose another step, or none:
+
+```yaml
+SilverShop\Courses\Extension\SteppedCheckoutExtension:
+  # 'auto' (default), 'contactdetails', 'shippingaddress', 'summary' or '' (none)
+  step: 'summary'
+```
+
+A session that started, or has fewer seats left than the cart holds, can't be booked: core takes the line out of the
+cart when the checkout loads it, and the attendee step (one-page or stepped) refuses it too, with the seats left.
+
+The block sits in its own wrapper (`CourseAttendeesCheckoutComponent::BLOCK`), so a layout that sorts the checkout
+fields into sections (silvershop-suite/storefront-components) keeps the heading and the seats together.
 
 ## Credits
 

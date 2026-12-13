@@ -11,8 +11,10 @@ use SilverShop\Courses\Page\CourseProduct;
 use SilverShop\Model\Order;
 use SilverShop\Model\Product\OrderItem as ProductOrderItem;
 use SilverShop\Model\Variation\OrderItem as VariationOrderItem;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Validation\ValidationException;
 use SilverStripe\Dev\SapphireTest;
+use SilverStripe\Forms\CompositeField;
 
 class CourseAttendeesCheckoutComponentTest extends SapphireTest
 {
@@ -50,10 +52,10 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
         $component = new CourseAttendeesCheckoutComponent();
 
         $fields = $component->getFormFields($order);
-        $this->assertNotNull($fields->dataFieldByName(sprintf('Attendee_%d_1_Name', $item->ID)));
-        $this->assertNotNull($fields->dataFieldByName(sprintf('Attendee_%d_1_Email', $item->ID)));
-        $this->assertNotNull($fields->dataFieldByName(sprintf('Attendee_%d_2_Name', $item->ID)));
-        $this->assertNotNull($fields->dataFieldByName(sprintf('Attendee_%d_2_Email', $item->ID)));
+        $this->assertNotNull($fields->dataFieldByName(sprintf('Attendee-%d-1-Name', $item->ID)));
+        $this->assertNotNull($fields->dataFieldByName(sprintf('Attendee-%d-1-Email', $item->ID)));
+        $this->assertNotNull($fields->dataFieldByName(sprintf('Attendee-%d-2-Name', $item->ID)));
+        $this->assertNotNull($fields->dataFieldByName(sprintf('Attendee-%d-2-Email', $item->ID)));
     }
 
     public function testNoOpWithoutCourseLines(): void
@@ -77,8 +79,8 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
 
         $this->expectException(ValidationException::class);
         $component->validateData($order, [
-            sprintf('Attendee_%d_1_Name', $item->ID) => '',
-            sprintf('Attendee_%d_1_Email', $item->ID) => '',
+            sprintf('Attendee-%d-1-Name', $item->ID) => '',
+            sprintf('Attendee-%d-1-Email', $item->ID) => '',
         ]);
     }
 
@@ -89,8 +91,8 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
 
         $this->expectException(ValidationException::class);
         $component->validateData($order, [
-            sprintf('Attendee_%d_1_Name', $item->ID) => 'Alice',
-            sprintf('Attendee_%d_1_Email', $item->ID) => 'not-an-email',
+            sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice',
+            sprintf('Attendee-%d-1-Email', $item->ID) => 'not-an-email',
         ]);
     }
 
@@ -100,8 +102,8 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
         $component = new CourseAttendeesCheckoutComponent();
 
         $this->assertTrue($component->validateData($order, [
-            sprintf('Attendee_%d_1_Name', $item->ID) => 'Alice',
-            sprintf('Attendee_%d_1_Email', $item->ID) => 'alice@example.com',
+            sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice',
+            sprintf('Attendee-%d-1-Email', $item->ID) => 'alice@example.com',
         ]));
     }
 
@@ -111,10 +113,10 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
         $component = new CourseAttendeesCheckoutComponent();
 
         $component->setData($order, [
-            sprintf('Attendee_%d_1_Name', $item->ID) => 'Alice',
-            sprintf('Attendee_%d_1_Email', $item->ID) => 'alice@example.com',
-            sprintf('Attendee_%d_2_Name', $item->ID) => 'Bob',
-            sprintf('Attendee_%d_2_Email', $item->ID) => 'bob@example.com',
+            sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice',
+            sprintf('Attendee-%d-1-Email', $item->ID) => 'alice@example.com',
+            sprintf('Attendee-%d-2-Name', $item->ID) => 'Bob',
+            sprintf('Attendee-%d-2-Email', $item->ID) => 'bob@example.com',
         ]);
 
         $attendees = Attendee::get()->filter('OrderItemID', $item->ID)->sort('Seat');
@@ -128,8 +130,8 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
         [$order, $item] = $this->courseOrder(1);
         $component = new CourseAttendeesCheckoutComponent();
 
-        $component->setData($order, [sprintf('Attendee_%d_1_Name', $item->ID) => 'Alice']);
-        $component->setData($order, [sprintf('Attendee_%d_1_Name', $item->ID) => 'Alice Smith']);
+        $component->setData($order, [sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice']);
+        $component->setData($order, [sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice Smith']);
 
         $attendees = Attendee::get()->filter('OrderItemID', $item->ID);
         $this->assertCount(1, $attendees);
@@ -147,7 +149,7 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
 
         $component = new CourseAttendeesCheckoutComponent();
         $data = $component->getData($order);
-        $this->assertSame('Alice', $data[sprintf('Attendee_%d_1_Name', $item->ID)] ?? null);
+        $this->assertSame('Alice', $data[sprintf('Attendee-%d-1-Name', $item->ID)] ?? null);
     }
 
     /**
@@ -162,8 +164,8 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
         $component = new CourseAttendeesCheckoutComponent();
         $data = [];
         for ($seat = 1; $seat <= 2; $seat++) {
-            $data[sprintf('Attendee_%d_%d_Name', $item->ID, $seat)] = 'Person ' . $seat;
-            $data[sprintf('Attendee_%d_%d_Email', $item->ID, $seat)] = 'person' . $seat . '@example.com';
+            $data[sprintf('Attendee-%d-%d-Name', $item->ID, $seat)] = 'Person ' . $seat;
+            $data[sprintf('Attendee-%d-%d-Email', $item->ID, $seat)] = 'person' . $seat . '@example.com';
         }
 
         try {
@@ -172,5 +174,124 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
         } catch (\SilverStripe\Core\Validation\ValidationException $e) {
             $this->assertStringContainsString('1 seat(s) left', $e->getMessage());
         }
+    }
+
+    public function testEverySeatIsAFieldsetInOneBlock(): void
+    {
+        [$order, $item] = $this->courseOrder(2);
+
+        $fields = (new CourseAttendeesCheckoutComponent())->getFormFields($order);
+
+        $this->assertCount(1, $fields, 'one block, so a layout that sorts fields keeps it together');
+        $block = $fields->first();
+        $this->assertInstanceOf(CompositeField::class, $block);
+        $this->assertSame(CourseAttendeesCheckoutComponent::BLOCK, $block->getName());
+        $seats = array_values(array_filter(
+            $block->getChildren()->toArray(),
+            static fn ($field): bool => $field instanceof CompositeField
+        ));
+        $this->assertCount(2, $seats);
+        $this->assertSame('fieldset', $seats[0]->getTag());
+        $this->assertStringContainsString('12 Nov 2099', $seats[0]->getLegend(), 'the session');
+        $this->assertStringContainsString('attendee 1 of 2', $seats[0]->getLegend());
+        $this->assertNotNull($seats[1]->getChildren()->dataFieldByName(sprintf('Attendee-%d-2-Email', $item->ID)));
+    }
+
+    public function testRequiredFieldsFollowTheConfig(): void
+    {
+        [$order, $item] = $this->courseOrder(2);
+        $component = new CourseAttendeesCheckoutComponent();
+
+        $this->assertSame([
+            sprintf('Attendee-%d-1-Name', $item->ID),
+            sprintf('Attendee-%d-1-Email', $item->ID),
+            sprintf('Attendee-%d-2-Name', $item->ID),
+            sprintf('Attendee-%d-2-Email', $item->ID),
+        ], $component->getRequiredFields($order));
+
+        Config::modify()->set(CourseAttendeesCheckoutComponent::class, 'require_email', false);
+        $this->assertSame([
+            sprintf('Attendee-%d-1-Name', $item->ID),
+            sprintf('Attendee-%d-2-Name', $item->ID),
+        ], $component->getRequiredFields($order));
+
+        $field = $component->getFormFields($order)->dataFieldByName(sprintf('Attendee-%d-2-Name', $item->ID));
+        $this->assertNotNull($field);
+        $message = (string) $field->getCustomValidationMessage();
+        $this->assertStringContainsString('attendee 2 of Thu 12 Nov 2099', $message, 'names the seat');
+    }
+
+    public function testEachErrorIsAboutItsField(): void
+    {
+        [$order, $item] = $this->courseOrder(2);
+        $component = new CourseAttendeesCheckoutComponent();
+
+        try {
+            $component->validateData($order, [
+                sprintf('Attendee-%d-1-Name', $item->ID) => '',
+                sprintf('Attendee-%d-1-Email', $item->ID) => 'alice@example.com',
+                sprintf('Attendee-%d-2-Name', $item->ID) => 'Bob',
+                sprintf('Attendee-%d-2-Email', $item->ID) => 'not-an-email',
+            ]);
+            $this->fail('a missing name and a wrong email are refused');
+        } catch (ValidationException $e) {
+            $messages = $e->getResult()->getMessages();
+            $this->assertSame([
+                sprintf('Attendee-%d-1-Name', $item->ID),
+                sprintf('Attendee-%d-2-Email', $item->ID),
+            ], array_column($messages, 'fieldName'));
+            $this->assertStringContainsString('name for attendee 1 of Thu 12 Nov 2099', $messages[0]['message']);
+            $this->assertStringContainsString('valid email for attendee 2 of Thu 12 Nov 2099', $messages[1]['message']);
+        }
+    }
+
+    public function testGetDataHasEverySeat(): void
+    {
+        [$order, $item] = $this->courseOrder(2);
+        $component = new CourseAttendeesCheckoutComponent();
+        $component->setData($order, [
+            sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice',
+            sprintf('Attendee-%d-1-Email', $item->ID) => 'alice@example.com',
+        ]);
+
+        $this->assertSame([
+            sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice',
+            sprintf('Attendee-%d-1-Email', $item->ID) => 'alice@example.com',
+            sprintf('Attendee-%d-2-Name', $item->ID) => '',
+            sprintf('Attendee-%d-2-Email', $item->ID) => '',
+        ], $component->getData($order));
+    }
+
+    public function testASeatTheCartNoLongerHasLosesItsAttendee(): void
+    {
+        [$order, $item] = $this->courseOrder(2);
+        $component = new CourseAttendeesCheckoutComponent();
+        $component->setData($order, [
+            sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice',
+            sprintf('Attendee-%d-2-Name', $item->ID) => 'Bob',
+        ]);
+
+        $item->Quantity = 1;
+        $item->write();
+        $component->setData($order, [sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice']);
+
+        $this->assertSame(['Alice'], Attendee::get()->filter('OrderItemID', $item->ID)->column('Name'));
+    }
+
+    public function testIsCompleteWhenEverySeatHasSomeone(): void
+    {
+        [$order, $item] = $this->courseOrder(1);
+        $component = new CourseAttendeesCheckoutComponent();
+        $this->assertFalse($component->isComplete($order));
+
+        $component->setData($order, [
+            sprintf('Attendee-%d-1-Name', $item->ID) => 'Alice',
+            sprintf('Attendee-%d-1-Email', $item->ID) => 'alice@example.com',
+        ]);
+        $this->assertTrue($component->isComplete($order));
+
+        $item->Quantity = 2;
+        $item->write();
+        $this->assertFalse($component->isComplete($order), 'a seat added in the cart');
     }
 }

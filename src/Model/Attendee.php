@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace SilverShop\Courses\Model;
 
+use SilverShop\Admin\OrdersAdmin;
 use SilverShop\Model\OrderItem;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\Security\Permission;
 
 /**
  * One person booked onto a seat of a course session. Attendees are captured per seat at checkout (the
@@ -69,27 +71,64 @@ class Attendee extends DataObject
         return $name !== '' ? $name : $email;
     }
 
+    /**
+     * As its order line; an attendee without one only for staff with access to the orders.
+     */
     public function canView($member = null): bool
     {
+        $extended = $this->extendedCan(__FUNCTION__, $member);
+        if ($extended !== null) {
+            return $extended;
+        }
         $item = $this->OrderItem();
 
-        return ($item && $item->exists()) ? (bool) $item->canView($member) : (bool) $member;
+        return ($item && $item->exists()) ? (bool) $item->canView($member) : static::isOrderStaff($member);
     }
 
+    /**
+     * As its order line; an attendee without one only for staff with access to the orders.
+     */
     public function canEdit($member = null): bool
     {
+        $extended = $this->extendedCan(__FUNCTION__, $member);
+        if ($extended !== null) {
+            return $extended;
+        }
         $item = $this->OrderItem();
 
-        return ($item && $item->exists()) ? (bool) $item->canEdit($member) : (bool) $member;
+        return ($item && $item->exists()) ? (bool) $item->canEdit($member) : static::isOrderStaff($member);
     }
 
+    /**
+     * The checkout writes attendees itself (a write doesn't ask this). Otherwise: staff who may edit the order line
+     * the attendee is for, or, without a line, staff with access to the orders.
+     *
+     * @param array<string, mixed> $context
+     */
     public function canCreate($member = null, $context = []): bool
     {
-        return true;
+        $extended = $this->extendedCan(__FUNCTION__, $member, $context);
+        if ($extended !== null) {
+            return $extended;
+        }
+        $parent = $context['Parent'] ?? null;
+        if ($parent instanceof OrderItem) {
+            return static::isOrderStaff($member) && (bool) $parent->canEdit($member);
+        }
+
+        return static::isOrderStaff($member);
     }
 
     public function canDelete($member = null): bool
     {
         return $this->canEdit($member);
+    }
+
+    /**
+     * Staff with access to the orders in the CMS (or to every CMS section).
+     */
+    protected static function isOrderStaff($member = null): bool
+    {
+        return Permission::checkMember($member, ['CMS_ACCESS_' . OrdersAdmin::class, 'CMS_ACCESS_LeftAndMain']);
     }
 }

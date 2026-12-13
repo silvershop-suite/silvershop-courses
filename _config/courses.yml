@@ -36,3 +36,9 @@ SilverStripe\Core\Injector\Injector:
   SilverShop\Checkout\SinglePageCheckoutComponentConfig:
     calls:
       - [ addComponent, [ '%$SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent', 'SilverShop\Checkout\Component\Notes' ] ]
+
+# The stepped checkout: the attendees on the contact details step (else the delivery address step, else the last step),
+# see SilverShop\Courses\Extension\SteppedCheckoutExtension.step.
+SilverShop\Page\CheckoutPageController:
+  extensions:
+    - SilverShop\Courses\Extension\SteppedCheckoutExtension
