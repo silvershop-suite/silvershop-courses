@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SilverShop\Courses\Extension;
 
+use Psr\Log\LoggerInterface;
 use SilverShop\Courses\Service\BookingConfirmationSender;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Extension;
@@ -57,8 +58,12 @@ class OrderCoursesExtension extends Extension
         if ((bool) static::config()->get('send_booking_confirmation')) {
             try {
                 Injector::inst()->get(BookingConfirmationSender::class)->send($order);
-            } catch (\Throwable) {
-                // A failed booking email must never roll back a settled payment.
+            } catch (\Throwable $e) {
+                // A failed booking email must never roll back a settled payment: log it, so staff can send it again.
+                Injector::inst()->get(LoggerInterface::class)->error(
+                    sprintf('Courses, order %d: the booking confirmation could not be sent', $order->ID),
+                    ['exception' => $e]
+                );
             }
         }
     }

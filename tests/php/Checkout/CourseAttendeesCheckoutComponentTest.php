@@ -28,6 +28,7 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
         $session->ProductID = $course->ID;
         $session->StartDateTime = '2099-11-12 19:00:00';
         $session->Price = 45;
+        $session->Seats = 10;
         $session->write();
 
         $order = Order::create();
@@ -147,5 +148,29 @@ class CourseAttendeesCheckoutComponentTest extends SapphireTest
         $component = new CourseAttendeesCheckoutComponent();
         $data = $component->getData($order);
         $this->assertSame('Alice', $data[sprintf('Attendee_%d_1_Name', $item->ID)] ?? null);
+    }
+
+    /**
+     * Seats can go to someone else between the cart and the checkout: the checkout says how many are left.
+     */
+    public function testFullSessionIsRefusedAtCheckout(): void
+    {
+        [$order, $item] = $this->courseOrder(2);
+        $session = \SilverShop\Courses\Model\ClassSession::get()->byID($item->ProductVariationID);
+        $session->Seats = 1;
+        $session->write();
+        $component = new CourseAttendeesCheckoutComponent();
+        $data = [];
+        for ($seat = 1; $seat <= 2; $seat++) {
+            $data[sprintf('Attendee_%d_%d_Name', $item->ID, $seat)] = 'Person ' . $seat;
+            $data[sprintf('Attendee_%d_%d_Email', $item->ID, $seat)] = 'person' . $seat . '@example.com';
+        }
+
+        try {
+            $component->validateData($order, $data);
+            $this->fail('A session with one seat left takes two');
+        } catch (\SilverStripe\Core\Validation\ValidationException $e) {
+            $this->assertStringContainsString('1 seat(s) left', $e->getMessage());
+        }
     }
 }

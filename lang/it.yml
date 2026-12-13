@@ -1,5 +1,6 @@
 it:
   SilverShop\Courses\Page\CourseProduct:
+    NoSeatsNote: '{count} sessione/i in arrivo non hanno posti, quindi nessuno può prenotarle. Indica i posti.'
     SINGULARNAME: 'Corso'
     PLURALNAME: 'Corsi'
     PageTitle: 'Titolo del corso'
@@ -14,6 +15,8 @@ it:
     SelfPacedNote: 'Questo corso è contrassegnato come a ritmo libero, quindi le sessioni vengono ignorate nel negozio (l''acquisto dà accesso immediato). Deseleziona "A ritmo libero" per vendere le sessioni qui sotto.'
     Sessions: 'Sessioni'
   SilverShop\Courses\Model\ClassSession:
+    Seats: 'Posti'
+    SeatsDesc: 'Quante persone possono prenotare questa sessione. Vuoto: non prenotabile, a meno che silvershop/stock abbia disponibilità.'
     SINGULARNAME: 'Sessione'
     PLURALNAME: 'Sessioni'
     StartDateTime: 'Inizia'
@@ -24,7 +27,7 @@ it:
     JoinLinkDesc: 'L''URL della riunione (Zoom/Teams/Meet) per una sessione online. Condiviso con i partecipanti dopo il pagamento.'
     Location: 'Sede (in presenza)'
     LocationEmpty: '(nessuna — online o da definire)'
-    SaveFirst: 'Imposta data e prezzo, poi salva. I posti si impostano nella colonna "Posti" della scheda Sessioni del corso (richiede silvershop/stock).'
+    SaveFirst: 'Imposta data, prezzo e posti, poi salva.'
     Untitled: 'Sessione'
     FormatOnline: 'Online'
     FormatOnLocation: 'In presenza'
@@ -50,6 +53,8 @@ it:
     ChooseSession: 'Scegli una data'
     SoldOut: 'esaurito (iscriviti alla lista d''attesa)'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
+    SessionUnavailable: '{session} non è più prenotabile.'
+    SessionFull: '{session} ha ancora {left} posto/i. Modifica la quantità nel carrello.'
     Heading: 'Chi partecipa?'
     SeatCaption: '{session} — partecipante {seat} di {total}'
     Name: 'Nome'

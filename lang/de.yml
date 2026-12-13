@@ -1,5 +1,6 @@
 de:
   SilverShop\Courses\Page\CourseProduct:
+    NoSeatsNote: '{count} kommende Termin(e) haben keine Plätze, daher kann sie niemand buchen. Tragen Sie die Plätze ein.'
     SINGULARNAME: 'Kurs'
     PLURALNAME: 'Kurse'
     PageTitle: 'Kurstitel'
@@ -14,6 +15,8 @@ de:
     SelfPacedNote: 'Dieser Kurs ist als Selbstlernkurs markiert, daher werden Termine im Shop ignoriert (der Kauf gewährt sofortigen Zugang). Deaktivieren Sie „Selbstlernkurs“, um die Termine unten zu verkaufen.'
     Sessions: 'Termine'
   SilverShop\Courses\Model\ClassSession:
+    Seats: 'Plätze'
+    SeatsDesc: 'Wie viele Personen diesen Termin buchen können. Leer: nicht buchbar, außer silvershop/stock hat Bestand dafür.'
     SINGULARNAME: 'Termin'
     PLURALNAME: 'Termine'
     StartDateTime: 'Beginnt'
@@ -24,7 +27,7 @@ de:
     JoinLinkDesc: 'Die Meeting-URL (Zoom/Teams/Meet) für einen Online-Termin. Wird nach der Zahlung mit den Teilnehmern geteilt.'
     Location: 'Veranstaltungsort (vor Ort)'
     LocationEmpty: '(keiner — online oder noch offen)'
-    SaveFirst: 'Datum und Preis festlegen, dann speichern. Plätze werden in der Spalte „Plätze“ auf dem Termine-Tab des Kurses festgelegt (erfordert silvershop/stock).'
+    SaveFirst: 'Datum, Preis und Plätze eintragen, dann speichern.'
     Untitled: 'Termin'
     FormatOnline: 'Online'
     FormatOnLocation: 'Vor Ort'
@@ -50,6 +53,8 @@ de:
     ChooseSession: 'Datum wählen'
     SoldOut: 'ausverkauft (auf die Warteliste setzen)'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
+    SessionUnavailable: '{session} kann nicht mehr gebucht werden.'
+    SessionFull: '{session} hat noch {left} freie(n) Platz/Plätze. Ändern Sie die Anzahl im Warenkorb.'
     Heading: 'Wer nimmt teil?'
     SeatCaption: '{session} — Teilnehmer {seat} von {total}'
     Name: 'Name'

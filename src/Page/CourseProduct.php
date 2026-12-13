@@ -120,6 +120,23 @@ class CourseProduct extends Product
 
         $fields->addFieldToTab('Root.Sessions', $this->buildSessionsGrid());
 
+        $withoutSeats = 0;
+        foreach ($this->UpcomingSessions() as $session) {
+            if ((int) $session->Seats < 1 && !$session->canPurchase()) {
+                $withoutSeats++;
+            }
+        }
+        if ($withoutSeats > 0) {
+            $fields->addFieldToTab('Root.Sessions', LiteralField::create(
+                'noseatsnote',
+                '<p class="message warning">' . _t(
+                    __CLASS__ . '.NoSeatsNote',
+                    '{count} upcoming session(s) have no seats, so nobody can book them. Fill in the seats.',
+                    ['count' => $withoutSeats]
+                ) . '</p>'
+            ), 'Sessions');
+        }
+
         if ((bool) $this->IsSelfPaced) {
             $fields->addFieldToTab('Root.Sessions', LiteralField::create(
                 'selfpacednote',
@@ -135,9 +152,9 @@ class CourseProduct extends Product
     }
 
     /**
-     * The sessions management grid: a schedule of {@link ClassSession}s with inline date/price (and, when
-     * silvershop/stock is installed, an inline "Seats" column contributed via updateVariationEditableColumns),
-     * each row opening the full session edit form.
+     * The sessions management grid: a schedule of {@link ClassSession}s with inline date, price and seats (and, when
+     * silvershop/stock is installed, its stock column contributed via updateVariationEditableColumns), each row opening the
+     * full session edit form.
      */
     protected function buildSessionsGrid(): GridField
     {
@@ -161,6 +178,11 @@ class CourseProduct extends Product
                 'title' => _t(ClassSession::class . '.PriceColumn', 'Price'),
                 'callback' => fn ($record, $column): NumericField =>
                     NumericField::create($column)->setScale(2)->setAttribute('style', 'width:7em'),
+            ],
+            'Seats' => [
+                'title' => _t(ClassSession::class . '.Seats', 'Seats'),
+                'callback' => fn ($record, $column): NumericField =>
+                    NumericField::create($column)->setAttribute('style', 'width:5em'),
             ],
         ];
 

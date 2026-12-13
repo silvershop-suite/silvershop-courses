@@ -1,5 +1,6 @@
 nl:
   SilverShop\Courses\Page\CourseProduct:
+    NoSeatsNote: '{count} komende sessie(s) hebben geen plaatsen, dus niemand kan ze boeken. Vul de plaatsen in.'
     SINGULARNAME: 'Cursus'
     PLURALNAME: 'Cursussen'
     PageTitle: 'Cursustitel'
@@ -14,6 +15,8 @@ nl:
     SelfPacedNote: 'Deze cursus is gemarkeerd als zelfstudie, dus sessies worden in de winkel genegeerd (aankoop geeft direct toegang). Haal het vinkje "Zelfstudie" weg om de sessies hieronder te verkopen.'
     Sessions: 'Sessies'
   SilverShop\Courses\Model\ClassSession:
+    Seats: 'Plaatsen'
+    SeatsDesc: 'Hoeveel mensen deze sessie kunnen boeken. Leeg: niet te boeken, tenzij silvershop/stock er voorraad voor heeft.'
     SINGULARNAME: 'Sessie'
     PLURALNAME: 'Sessies'
     StartDateTime: 'Begint'
@@ -24,7 +27,7 @@ nl:
     JoinLinkDesc: 'De vergaderlink (Zoom/Teams/Meet) voor een online sessie. Wordt na betaling met de deelnemers gedeeld.'
     Location: 'Locatie (op locatie)'
     LocationEmpty: '(geen — online of nog te bepalen)'
-    SaveFirst: 'Stel de datum en prijs in en sla op. Plaatsen stel je in de kolom "Plaatsen" op het tabblad Sessies van de cursus in (vereist silvershop/stock).'
+    SaveFirst: 'Stel de datum, prijs en plaatsen in en sla op.'
     Untitled: 'Sessie'
     FormatOnline: 'Online'
     FormatOnLocation: 'Op locatie'
@@ -50,6 +53,8 @@ nl:
     ChooseSession: 'Kies een datum'
     SoldOut: 'uitverkocht (schrijf je in op de wachtlijst)'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
+    SessionUnavailable: '{session} is niet meer te boeken.'
+    SessionFull: '{session} heeft nog {left} plaats(en). Pas het aantal in de winkelwagen aan.'
     Heading: 'Wie neemt deel?'
     SeatCaption: '{session} — deelnemer {seat} van {total}'
     Name: 'Naam'

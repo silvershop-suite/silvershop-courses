@@ -106,6 +106,18 @@ class CourseAttendeesCheckoutComponent extends CheckoutComponent
         foreach ($this->courseItems($order) as $item) {
             $quantity = max(1, (int) $item->Quantity);
             $sessionLabel = $this->itemLabel($item);
+            $session = $item->hasMethod('getCourseSession') ? $item->getCourseSession() : null;
+            // Seats can go to someone else between the cart and the checkout, and a session can start meanwhile.
+            if ($session && !$session->canPurchase(null, $quantity)) {
+                $left = $session->isUpcoming() ? $session->seatsLeft() : null;
+                $result->addError($left === null
+                    ? _t(self::class . '.SessionUnavailable', '{session} can\'t be booked any more.', ['session' => $sessionLabel])
+                    : _t(
+                        self::class . '.SessionFull',
+                        '{session} has {left} seat(s) left. Change the number in your cart.',
+                        ['session' => $sessionLabel, 'left' => $left]
+                    ));
+            }
 
             for ($seat = 1; $seat <= $quantity; $seat++) {
                 $name = trim((string) ($data[$this->fieldName($item->ID, $seat, 'Name')] ?? ''));

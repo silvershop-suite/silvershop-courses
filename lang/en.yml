@@ -1,5 +1,6 @@
 en:
   SilverShop\Courses\Page\CourseProduct:
+    NoSeatsNote: '{count} upcoming session(s) have no seats, so nobody can book them. Fill in the seats.'
     SINGULARNAME: 'Course'
     PLURALNAME: 'Courses'
     PageTitle: 'Course Title'
@@ -14,6 +15,8 @@ en:
     SelfPacedNote: 'This course is marked self-paced, so sessions are ignored on the storefront (buying grants immediate access). Untick "Self-paced" to sell the sessions below.'
     Sessions: 'Sessions'
   SilverShop\Courses\Model\ClassSession:
+    Seats: 'Seats'
+    SeatsDesc: 'How many people can book this session. Empty: it can''t be booked, unless silvershop/stock has stock for it.'
     SINGULARNAME: 'Session'
     PLURALNAME: 'Sessions'
     StartDateTime: 'Starts'
@@ -24,7 +27,7 @@ en:
     JoinLinkDesc: 'The meeting URL (Zoom/Teams/Meet) for an online session. Shared with attendees after payment.'
     Location: 'Venue (on-location)'
     LocationEmpty: '(none — online or TBC)'
-    SaveFirst: 'Set the date and price, then Save. Seats are set in the "Seats" column of the course''s Sessions tab (requires silvershop/stock).'
+    SaveFirst: 'Set the date, price and seats, then Save.'
     Untitled: 'Session'
     FormatOnline: 'Online'
     FormatOnLocation: 'On location'
@@ -50,6 +53,8 @@ en:
     ChooseSession: 'Choose a date'
     SoldOut: 'sold out (join the waitlist)'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
+    SessionUnavailable: '{session} can''t be booked any more.'
+    SessionFull: '{session} has {left} seat(s) left. Change the number in your cart.'
     Heading: 'Who is attending?'
     SeatCaption: '{session} — attendee {seat} of {total}'
     Name: 'Name'

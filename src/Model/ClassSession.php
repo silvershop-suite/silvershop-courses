@@ -12,7 +12,9 @@ use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\NumericField;
 use SilverStripe\Forms\TextField;
+use SilverShop\Model\Variation\OrderItem;
 use SilverStripe\ORM\FieldType\DBDatetime;
+use SilverStripe\Security\Member;
 
 /**
  * A scheduled, seat-limited occurrence of a {@link CourseProduct} — the Tuesday 19:00 pottery class, the
@@ -36,6 +38,7 @@ use SilverStripe\ORM\FieldType\DBDatetime;
  *
  * @property ?string $StartDateTime
  * @property ?string $EndDateTime
+ * @property int $Seats
  * @property bool $IsOnline
  * @property ?string $JoinLink
  * @property int $LocationID
@@ -52,6 +55,7 @@ class ClassSession extends Variation
     private static array $db = [
         'StartDateTime' => 'Datetime',
         'EndDateTime' => 'Datetime',
+        'Seats' => 'Int',
         'IsOnline' => 'Boolean',
         'JoinLink' => 'Varchar(512)',
     ];
@@ -90,6 +94,12 @@ class ClassSession extends Variation
             DatetimeField::create('StartDateTime', _t(__CLASS__ . '.StartDateTime', 'Starts')),
             DatetimeField::create('EndDateTime', _t(__CLASS__ . '.EndDateTime', 'Ends')),
             TextField::create('Price', _t('SilverShop\Page\Product.db_BasePrice', 'Price')),
+            NumericField::create('Seats', _t(__CLASS__ . '.Seats', 'Seats'))
+                ->setDescription(_t(
+                    __CLASS__ . '.SeatsDesc',
+                    'How many people can book this session. Empty: it can\'t be booked, unless silvershop/stock has '
+                    . 'stock for it.'
+                )),
             TextField::create('InternalItemID', _t('SilverShop\Page\Product.Code', 'Product Code'))
                 ->setDescription(_t(
                     __CLASS__ . '.CodeDesc',
@@ -111,8 +121,7 @@ class ClassSession extends Variation
                 'sessionsavefirst',
                 '<p class="message notice">' . _t(
                     __CLASS__ . '.SaveFirst',
-                    'Set the date and price, then Save. Seats are set in the "Seats" column of the course\'s '
-                    . 'Sessions tab (requires silvershop/stock).'
+                    'Set the date, price and seats, then Save.'
                 ) . '</p>'
             ));
         }
@@ -212,6 +221,65 @@ class ClassSession extends Variation
         $start = $this->getStartDateTimeObject();
 
         return $start !== null && $start->getValue() > DBDatetime::now()->getValue();
+    }
+
+    /**
+     * Since 1.0: a session can be booked while it is upcoming and has a seat left. Its limit is its Seats, counted against
+     * the seats of placed orders that aren't cancelled; without Seats only stock of silvershop/stock can be the limit
+     * (that module then decides through its own canPurchase), else nothing can be booked. Core's other rules (price,
+     * the course for sale) still apply.
+     */
+    public function canPurchase(?Member $member = null, int $quantity = 1): bool
+    {
+        if (!$this->isUpcoming()) {
+            return false;
+        }
+        $seats = (int) $this->Seats;
+        if ($seats > 0) {
+            if ($this->bookedSeats() + max(1, $quantity) > $seats) {
+                return false;
+            }
+        } elseif (!$this->hasStockRecords()) {
+            return false;
+        }
+
+        return parent::canPurchase($member, $quantity);
+    }
+
+    /**
+     * The seats of placed orders that aren't cancelled.
+     */
+    public function bookedSeats(): int
+    {
+        if (!$this->isInDB()) {
+            return 0;
+        }
+        $statuses = array_values(array_diff(
+            (array) \SilverShop\Model\Order::config()->get('placed_status'),
+            ['MemberCancelled', 'AdminCancelled']
+        ));
+
+        return (int) OrderItem::get()
+            ->filter(['ProductVariationID' => $this->ID, 'Order.Status' => $statuses])
+            ->sum('Quantity');
+    }
+
+    /**
+     * The seats that are left, or null when the session has no Seats of its own (stock decides, or it can't be booked).
+     */
+    public function seatsLeft(): ?int
+    {
+        $seats = (int) $this->Seats;
+
+        return $seats > 0 ? max(0, $seats - $this->bookedSeats()) : null;
+    }
+
+    /**
+     * Whether silvershop/stock keeps stock for this session.
+     */
+    private function hasStockRecords(): bool
+    {
+        return $this->hasMethod('getWarehouseStockRecords') && count($this->getWarehouseStockRecords()) > 0;
     }
 
     /**

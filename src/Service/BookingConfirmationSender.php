@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SilverShop\Courses\Service;
 
+use Psr\Log\LoggerInterface;
 use SilverShop\Model\Order;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\Email\Email;
@@ -64,7 +65,12 @@ class BookingConfirmationSender
             $email->send();
 
             return true;
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            Injector::inst()->get(LoggerInterface::class)->error(
+                sprintf('Courses, order %d: the booking confirmation could not be sent', $order->ID),
+                ['exception' => $e]
+            );
+
             return false;
         }
     }

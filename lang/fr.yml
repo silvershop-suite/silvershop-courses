@@ -1,5 +1,6 @@
 fr:
   SilverShop\Courses\Page\CourseProduct:
+    NoSeatsNote: '{count} session(s) à venir n''ont pas de places, personne ne peut donc les réserver. Indiquez les places.'
     SINGULARNAME: 'Cours'
     PLURALNAME: 'Cours'
     PageTitle: 'Titre du cours'
@@ -14,6 +15,8 @@ fr:
     SelfPacedNote: 'Ce cours est marqué « à votre rythme », donc les séances sont ignorées dans la boutique (l''achat donne un accès immédiat). Décochez « À votre rythme » pour vendre les séances ci-dessous.'
     Sessions: 'Séances'
   SilverShop\Courses\Model\ClassSession:
+    Seats: 'Places'
+    SeatsDesc: 'Le nombre de personnes qui peuvent réserver cette session. Vide : non réservable, sauf si silvershop/stock a du stock pour elle.'
     SINGULARNAME: 'Séance'
     PLURALNAME: 'Séances'
     StartDateTime: 'Début'
@@ -24,7 +27,7 @@ fr:
     JoinLinkDesc: 'L''URL de la réunion (Zoom/Teams/Meet) pour une séance en ligne. Partagée avec les participants après le paiement.'
     Location: 'Lieu (sur place)'
     LocationEmpty: '(aucun — en ligne ou à confirmer)'
-    SaveFirst: 'Définissez la date et le prix, puis enregistrez. Les places se règlent dans la colonne « Places » de l''onglet Séances du cours (nécessite silvershop/stock).'
+    SaveFirst: 'Indiquez la date, le prix et les places, puis enregistrez.'
     Untitled: 'Séance'
     FormatOnline: 'En ligne'
     FormatOnLocation: 'Sur place'
@@ -50,6 +53,8 @@ fr:
     ChooseSession: 'Choisissez une date'
     SoldOut: 'complet (inscrivez-vous sur la liste d''attente)'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
+    SessionUnavailable: '{session} ne peut plus être réservée.'
+    SessionFull: 'Il reste {left} place(s) pour {session}. Modifiez la quantité dans votre panier.'
     Heading: 'Qui participe ?'
     SeatCaption: '{session} — participant {seat} sur {total}'
     Name: 'Nom'

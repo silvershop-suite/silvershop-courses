@@ -30,6 +30,7 @@ class CourseProductTest extends SapphireTest
         $session->ProductID = $course->ID;
         $session->StartDateTime = $start;
         $session->Price = $price;
+        $session->Seats = 10;
         $session->write();
 
         return $session;

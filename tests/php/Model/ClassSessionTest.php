@@ -115,4 +115,65 @@ class ClassSessionTest extends SapphireTest
 
         $this->assertStringStartsWith('POT-', (string) $session->InternalItemID);
     }
+
+    private function bookable(int $seats, string $start = '2099-01-01 10:00:00'): ClassSession
+    {
+        $course = $this->makeCourse();
+        $session = ClassSession::create();
+        $session->ProductID = $course->ID;
+        $session->StartDateTime = $start;
+        $session->Price = 45;
+        $session->Seats = $seats;
+        $session->write();
+
+        return $session;
+    }
+
+    private function book(ClassSession $session, int $quantity, string $status): void
+    {
+        $order = \SilverShop\Model\Order::create();
+        $order->write();
+        $item = \SilverShop\Model\Variation\OrderItem::create();
+        $item->ProductID = $session->ProductID;
+        $item->ProductVariationID = $session->ID;
+        $item->Quantity = $quantity;
+        $item->OrderID = $order->ID;
+        $item->write();
+        \SilverStripe\ORM\DB::prepared_query('UPDATE "SilverShop_Order" SET "Status" = ? WHERE "ID" = ?', [$status, $order->ID]);
+    }
+
+    /**
+     * A session that already started can't be booked, also not by a crafted request: the cart asks canPurchase().
+     */
+    public function testPastSessionCanNotBeBooked(): void
+    {
+        $this->assertTrue($this->bookable(10)->canPurchase());
+        $this->assertFalse($this->bookable(10, '2000-01-01 10:00:00')->canPurchase());
+    }
+
+    /**
+     * Seats of placed orders count; a cart or a cancelled order doesn't.
+     */
+    public function testSeatsLimitTheBooking(): void
+    {
+        $session = $this->bookable(3);
+        $this->book($session, 2, 'Paid');
+        $this->book($session, 5, 'Cart');
+        $this->book($session, 5, 'AdminCancelled');
+
+        $this->assertSame(2, $session->bookedSeats());
+        $this->assertSame(1, $session->seatsLeft());
+        $this->assertTrue($session->canPurchase(null, 1));
+        $this->assertFalse($session->canPurchase(null, 2));
+    }
+
+    /**
+     * Without seats (and without stock of silvershop/stock) nobody can book it, instead of everybody.
+     */
+    public function testWithoutSeatsNobodyCanBook(): void
+    {
+        $session = $this->bookable(0);
+        $this->assertNull($session->seatsLeft());
+        $this->assertFalse($session->canPurchase());
+    }
 }
