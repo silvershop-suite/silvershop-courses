@@ -36,10 +36,9 @@ Everything below is **optional** (`suggest`) and consumed guarded, so courses wo
 |---|---|
 | `silvershop/stock` | Stock as the limit, for a session without a number of seats. See [Seats](#seats) |
 | `silvershop-suite/stock-alerts` | The [waitlist](#waitlist) of a full session |
-| `silvershop-suite/personalisation` | Shares the per-line order-item display idiom used for the attendee roster |
 | `silvershop-suite/downloads` | Course materials (paid-grant gated files) |
-| `silvershop-suite/order-notifications` | Session reminders (T-24h) on top of the built-in confirmation (v2) |
-| `silvershop-suite/product-status` | Registration lead-time / "closes in N days" |
+| `silvershop-suite/order-notifications` | Your own email per order status, next to the booking confirmation |
+| `silvershop-suite/storefront-components` | The dates as choices, the waitlist form, and a checkout without delivery |
 
 ## Modelling
 
@@ -96,7 +95,7 @@ public function onCourseAccessGranted($member, $courseProduct, $session, $orderI
 }
 ```
 
-Add an `Order` extension implementing it (e.g. a `silvershop/courses-lms` companion or a third-party bridge). This is
+Add an `Order` extension that implements it, as the bridge to your LMS. There is none in this module. This is
 the single, documented content-delivery boundary — mirroring the WooCommerce→Sensei bridge and Shopify Flow's "grant
 access on purchase". A no-op when nothing implements it.
 

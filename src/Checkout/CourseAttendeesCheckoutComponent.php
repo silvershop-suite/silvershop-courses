@@ -43,8 +43,7 @@ class CourseAttendeesCheckoutComponent extends CheckoutComponent
     private static bool $require_name = true;
 
     /**
-     * Require an email for each attendee (needed for the per-attendee reminder/.ics in v2; the booking
-     * confirmation already goes to the buyer regardless).
+     * Require an email for each attendee, for the organiser to reach them. The booking confirmation goes to the buyer.
      */
     private static bool $require_email = true;
 

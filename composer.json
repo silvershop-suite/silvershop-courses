@@ -43,11 +43,10 @@
     "suggest": {
         "silvershop/stock": "Keep stock for a session instead of a number of seats. Other modules that ask for stock get the seats.",
         "silvershop-suite/stock-alerts": "Waitlist: emails the customers who wait for a full session when a seat is free again.",
-        "silvershop-suite/personalisation": "Shares the per-line order-item display idiom used to show attendees across cart, checkout, confirmation, account and admin.",
-        "silvershop-suite/downloads": "Course materials: gated downloadable files (slides, PDFs, a join-link page) granted on a paid order. This is the ceiling for in-module content.",
-        "silvershop-suite/order-notifications": "Session reminders (T-24h) and editable status emails on top of the built-in booking confirmation (v2 integration).",
-        "silvershop-suite/product-status": "Registration lead-time / \"closes in N days\" status on a course and a line snapshot.",
-        "silvershop-suite/invoicing": "Course invoice / receipt documents (rides core)."
+        "silvershop-suite/downloads": "Course materials: files (slides, PDFs) for who has paid.",
+        "silvershop-suite/order-notifications": "Your own email per order status, next to the booking confirmation.",
+        "silvershop-suite/invoicing": "Invoices for bookings.",
+        "silvershop-suite/storefront-components": "The dates as choices, the form for the waitlist, and a checkout that asks no delivery for a course (1.0.4 or later)."
     },
     "scripts": {
         "test": "vendor/bin/phpunit",
