@@ -7,6 +7,7 @@ namespace SilverShop\Courses\Extension;
 use SilverShop\Courses\Control\CourseCalendarController;
 use SilverShop\Courses\Model\Attendee;
 use SilverShop\Courses\Model\ClassSession;
+use SilverShop\Courses\Page\CourseProduct;
 use SilverShop\Model\OrderItem;
 use SilverStripe\Core\Extension;
 use SilverStripe\Forms\FieldList;
@@ -90,6 +91,17 @@ class OrderItemCoursesExtension extends Extension
     public function getIsCourseLine(): bool
     {
         return $this->getCourseSession() !== null || (string) $this->getOwner()->getField('SessionTitle') !== '';
+    }
+
+    /**
+     * A course is never delivered: with only courses in the cart the checkout of silvershop-suite/storefront-components
+     * asks no delivery method. Asked by that module.
+     */
+    public function updateNeedsDelivery(bool &$needed): void
+    {
+        if ($this->getIsCourseLine() || $this->getOwner()->Buyable() instanceof CourseProduct) {
+            $needed = false;
+        }
     }
 
     /**

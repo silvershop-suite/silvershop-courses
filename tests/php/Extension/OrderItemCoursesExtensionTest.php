@@ -9,6 +9,7 @@ use SilverShop\Courses\Model\ClassSession;
 use SilverShop\Courses\Page\CourseProduct;
 use SilverShop\Courses\Service\IcsGenerator;
 use SilverShop\Model\Order;
+use SilverShop\Model\OrderItem;
 use SilverShop\Model\Product\OrderItem as ProductOrderItem;
 use SilverShop\Model\Variation\OrderItem as VariationOrderItem;
 use SilverStripe\Dev\SapphireTest;
@@ -119,6 +120,32 @@ class OrderItemCoursesExtensionTest extends SapphireTest
         $this->assertSame('Alice', $list->first()->Name);
         $this->assertStringContainsString('Alice <alice@example.com>', $item->getCourseAttendeesCMSSummary());
         $this->assertStringContainsString('Bob <bob@example.com>', $item->getCourseAttendeesCMSSummary());
+    }
+
+    /**
+     * Asked by storefront-components: nothing to deliver for a booking or a self-paced course.
+     */
+    public function testNothingToDeliver(): void
+    {
+        $session = $this->makeSession();
+        $needsDelivery = static function (OrderItem $item): bool {
+            $needed = true;
+            $item->extend('updateNeedsDelivery', $needed);
+
+            return $needed;
+        };
+        $this->assertFalse($needsDelivery($this->makeCourseItem($session)));
+
+        $course = CourseProduct::create(['Title' => 'At home', 'IsSelfPaced' => true]);
+        $course->write();
+        $course->publishRecursive();
+        $item = ProductOrderItem::create(['ProductID' => $course->ID, 'Quantity' => 1]);
+        $item->write();
+        $this->assertFalse($needsDelivery($item));
+
+        $item = ProductOrderItem::create(['Quantity' => 1]);
+        $item->write();
+        $this->assertTrue($needsDelivery($item));
     }
 
     /**

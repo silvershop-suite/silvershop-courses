@@ -69,6 +69,12 @@ the list gets one email as soon as a seat is free, because:
 Whoever books first has the seat: the list doesn't keep it for anybody. Nobody is told about a session that has started.
 The emails go through the job queue, see the README of stock-alerts.
 
+### Delivery
+
+A course is never delivered. With only courses in the cart, the checkout of `silvershop-suite/storefront-components`
+(1.0.4 or later) asks one address, for the invoice, and no delivery method. With silvershop/shipping 3.3 or later such an
+order needs no shipping method, also without that module. An order with something else in it is delivered as usual.
+
 ### Online sessions
 
 The **join link** of an online session is for customers who have paid: it is in the booking email, in the calendar file
