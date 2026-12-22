@@ -8,7 +8,7 @@ nl:
     FormatOnLocation: 'Op locatie'
     FormatOnline: 'Online'
     FormatHybrid: 'Hybride (beide)'
-    FormatDesc: 'Hoe deze cursus plaatsvindt. Een cursus wordt nooit verzonden; de afrekenstap slaat het verzendadres over (vereist silvershop-suite/shippability).'
+    FormatDesc: 'Hoe deze cursus plaatsvindt.'
     IsSelfPaced: 'Zelfstudie (geen vaste sessies)'
     IsSelfPacedDesc: 'Indien aan, heeft deze cursus geen geplande sessies — bij aankoop krijgt de klant direct toegang tot het cursusmateriaal. Laat uit om plaatsen bij de sessies hieronder te verkopen.'
     SaveFirst: 'Sla deze cursus eerst op en voeg daarna de sessies toe op het tabblad "Sessies".'
@@ -51,7 +51,7 @@ nl:
     db_Seat: 'Plaats'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Kies een datum'
-    SoldOut: 'uitverkocht (schrijf je in op de wachtlijst)'
+    SoldOut: 'vol'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} is niet meer te boeken.'
     SessionFull: '{session} heeft nog {left} plaats(en). Pas het aantal in de winkelwagen aan.'
@@ -66,8 +66,6 @@ nl:
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Sessie'
     Attendees: 'Deelnemers'
-  SilverShop\Courses\Extension\CourseShippabilityExtension:
-    NotShippable: 'Cursus — niets te verzenden.'
   SilverShop\Courses\Service\IcsGenerator:
     Attendees: 'Deelnemers'
   SilverShop\Courses\Service\BookingConfirmationSender:
@@ -76,6 +74,8 @@ nl:
     EmailHeading: 'Je boeking is bevestigd'
     Reference: 'Bestelreferentie: {ref}'
     AddToCalendar: 'Toevoegen aan agenda'
+    Where: 'Waar'
+    JoinLink: 'Link om mee te doen'
     Attached: 'Een agenda-uitnodiging (.ics) is bij deze e-mail gevoegd.'
   SilverShop\Courses\Admin\CourseLocationAdmin:
     MENUTITLE: 'Cursuslocaties'

@@ -6,8 +6,9 @@ history) with no new machinery. What this module adds is the *booking* layer:
 
 - **Scheduled, seat-limited sessions** — a course has one or more dated sessions (online or on-location), each with
   its own price and seat capacity.
-- **Seats = stock** — seat capacity and overbooking prevention ride [`silvershop/stock`](https://github.com/silvershop-suite/silvershop-stock).
-- **Waitlist** — a full session's "join the waitlist" rides the back-in-stock engine in
+- **Seats** — a number per session. Placed orders count, cancelled ones don't. A full session, and one that has
+  started, can't be booked.
+- **Waitlist** — customers can ask for an email when a full session has a seat again, with
   [`silvershop-suite/stock-alerts`](https://github.com/silvershop-suite/silvershop-stock-alerts).
 - **Per-seat attendee capture at checkout** — a name/email per booked seat, so a qty-3 booking names three people.
 - **Booking confirmation email + `.ics`** — a calendar invite is generated and attached, with a tokenised
@@ -33,11 +34,10 @@ Everything below is **optional** (`suggest`) and consumed guarded, so courses wo
 
 | Module | What it adds to a course |
 |---|---|
-| `silvershop/stock` | Seat capacity per session + overbooking guard ("N seats left" / "sold out") |
-| `silvershop-suite/stock-alerts` | Waitlist (back-in-stock, relabelled "join the waitlist") |
+| `silvershop/stock` | Stock as the limit, for a session without a number of seats. See [Seats](#seats) |
+| `silvershop-suite/stock-alerts` | The [waitlist](#waitlist) of a full session |
 | `silvershop-suite/personalisation` | Shares the per-line order-item display idiom used for the attendee roster |
 | `silvershop-suite/downloads` | Course materials (paid-grant gated files) |
-| `silvershop-suite/shippability` | Marks a course not-shippable so checkout skips the shipping address |
 | `silvershop-suite/order-notifications` | Session reminders (T-24h) on top of the built-in confirmation (v2) |
 | `silvershop-suite/product-status` | Registration lead-time / "closes in N days" |
 
@@ -45,17 +45,43 @@ Everything below is **optional** (`suggest`) and consumed guarded, so courses wo
 
 A **session is a `Variation` subtype** (`ClassSession extends SilverShop\Model\Variation\Variation`). This is the
 maximum-reuse choice: a variation already *is* a buyable, so cart lines split per session automatically, each session
-carries its own price and `canPurchase()`, and — decisively — `silvershop/stock` and `silvershop-suite/stock-alerts`
-already apply to variations, so **seats and the waitlist need no new plumbing**. The attribute-matrix CMS UI a
+carries its own price and `canPurchase()`, and modules that work with variations work with sessions. The
+attribute-matrix CMS UI a
 variation normally gets is replaced by a session schedule grid, and the session carries real date/online/venue
 fields.
+
+### Seats
+
+Fill in **Seats** for every session, in the course's Sessions tab or on the session itself. Empty means that nobody can
+book it; the course shows a warning. With `silvershop/stock` you can keep stock for a session instead and leave Seats
+empty. When a session has both, the seats count.
+
+### Waitlist
+
+With `silvershop-suite/stock-alerts` a customer can leave an email address at a full session. The form comes with
+`silvershop-suite/storefront-components`; without that, post to stock-alerts' own `stock-alert/subscribe`. Everybody on
+the list gets one email as soon as a seat is free, because:
+
+- a booking is cancelled, by the customer or by the shop;
+- the shop adds seats;
+- stock-alerts' own scan finds a free seat (an order that was deleted, for example).
+
+Whoever books first has the seat: the list doesn't keep it for anybody. Nobody is told about a session that has started.
+The emails go through the job queue, see the README of stock-alerts.
+
+### Online sessions
+
+The **join link** of an online session is for customers who have paid: it is in the booking email, in the calendar file
+and, with `$PaidJoinLink`, on the order line. Until then those only say that the session is online. A link you fill in
+or change later is the one they see from then on.
 
 A **self-paced course** (`IsSelfPaced`) has no sessions — buying it is a plain product purchase that grants immediate
 access to the materials.
 
 ## The LMS integration seam
 
-On a paid order, for each course line the module fires an extension hook on the `Order`:
+On a paid order, for each line with a course the module fires an extension hook on the `Order` (`$session` is null for a
+self-paced course):
 
 ```php
 public function onCourseAccessGranted($member, $courseProduct, $session, $orderItem): void

@@ -81,12 +81,15 @@ class ClassSessionTest extends SapphireTest
         $this->assertSame('The Clay Studio', $session->getFormatLabel());
     }
 
-    public function testLocationSummaryOnlineIncludesJoinLink(): void
+    /**
+     * It ends up on order lines and pages that also somebody who hasn't paid can see.
+     */
+    public function testLocationSummaryKeepsTheJoinLinkOut(): void
     {
         $session = ClassSession::create();
         $session->IsOnline = true;
         $session->JoinLink = 'https://zoom.example/abc';
-        $this->assertStringContainsString('https://zoom.example/abc', $session->getLocationSummary());
+        $this->assertSame('Online', $session->getLocationSummary());
     }
 
     public function testIsUpcoming(): void
@@ -139,7 +142,10 @@ class ClassSessionTest extends SapphireTest
         $item->Quantity = $quantity;
         $item->OrderID = $order->ID;
         $item->write();
-        \SilverStripe\ORM\DB::prepared_query('UPDATE "SilverShop_Order" SET "Status" = ? WHERE "ID" = ?', [$status, $order->ID]);
+        \SilverStripe\ORM\DB::prepared_query(
+            'UPDATE "SilverShop_Order" SET "Status" = ? WHERE "ID" = ?',
+            [$status, $order->ID]
+        );
     }
 
     /**

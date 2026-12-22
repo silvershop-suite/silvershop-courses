@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SilverShop\Courses\Model;
 
+use SilverShop\Courses\Service\Waitlist;
+use SilverShop\Model\Order;
 use SilverShop\Model\Variation\Variation;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\DatetimeField;
@@ -27,10 +29,10 @@ use SilverStripe\Security\Member;
  *    invoiced and placed with no new commerce machinery.
  *  - Cart lines auto-split per session on {@link \SilverShop\Model\Variation\OrderItem::$buyable_relationship}
  *    (ProductVariationID) — two different dates are two lines with zero extra code.
- *  - silvershop/stock already applies to Variation, so SEATS = this session's stock and overbooking is prevented
- *    by the existing cart-reservation-aware guard — the single biggest reuse in the module.
- *  - silvershop-suite/stock-alerts already treats any Variation as a valid alert subject, so the WAITLIST is the
- *    back-in-stock engine with nothing new to wire.
+ *  - SEATS are a number on the session, counted against the placed orders ({@see canPurchase()}). A shop that keeps
+ *    stock for its sessions in silvershop/stock can leave them empty: then the stock is the limit.
+ *  - silvershop-suite/stock-alerts already treats any Variation as something to wait for, so the WAITLIST is its list;
+ *    {@see \SilverShop\Courses\Service\Waitlist} tells it when a seat is free.
  *
  * The cost of the Variation base — that it models attribute tuples (Size × Colour) and presents as a matrix — is
  * paid back here: this subclass carries real date/online/venue fields, overrides {@see getTitle()} to read as a
@@ -224,8 +226,8 @@ class ClassSession extends Variation
     }
 
     /**
-     * Since 1.0: a session can be booked while it is upcoming and has a seat left. Its limit is its Seats, counted against
-     * the seats of placed orders that aren't cancelled; without Seats only stock of silvershop/stock can be the limit
+     * A session can be booked while it is upcoming and has a seat left. Its limit is its Seats, counted against the
+     * seats of placed orders that aren't cancelled; without Seats only stock of silvershop/stock can be the limit
      * (that module then decides through its own canPurchase), else nothing can be booked. Core's other rules (price,
      * the course for sale) still apply.
      */
@@ -254,14 +256,23 @@ class ClassSession extends Variation
         if (!$this->isInDB()) {
             return 0;
         }
-        $statuses = array_values(array_diff(
-            (array) \SilverShop\Model\Order::config()->get('placed_status'),
-            ['MemberCancelled', 'AdminCancelled']
-        ));
 
         return (int) OrderItem::get()
-            ->filter(['ProductVariationID' => $this->ID, 'Order.Status' => $statuses])
+            ->filter(['ProductVariationID' => $this->ID, 'Order.Status' => self::bookedStatuses()])
             ->sum('Quantity');
+    }
+
+    /**
+     * The statuses of an order that holds seats: placed, and not cancelled.
+     *
+     * @return array<int, string>
+     */
+    public static function bookedStatuses(): array
+    {
+        return array_values(array_diff(
+            (array) Order::config()->get('placed_status'),
+            ['MemberCancelled', 'AdminCancelled']
+        ));
     }
 
     /**
@@ -283,14 +294,14 @@ class ClassSession extends Variation
     }
 
     /**
-     * A one-line venue/online rendering for emails, the .ics LOCATION and the order-line snapshot.
+     * Where it is, on one line, for the order line, the emails and the calendar file. Of an online session it says only
+     * that it is online: the join link is for who has paid ({@see
+     * \SilverShop\Courses\Extension\OrderItemCoursesExtension::PaidJoinLink()}).
      */
     public function getLocationSummary(): string
     {
         if ((bool) $this->IsOnline) {
-            $online = _t(__CLASS__ . '.FormatOnline', 'Online');
-
-            return $this->JoinLink ? $online . ': ' . $this->JoinLink : $online;
+            return _t(__CLASS__ . '.FormatOnline', 'Online');
         }
 
         if ($this->LocationID && $this->Location()->exists()) {
@@ -312,6 +323,19 @@ class ClassSession extends Variation
                 ? $product->InternalItemID
                 : 'SESSION';
             $this->InternalItemID = $prefix . '-' . $this->ID;
+        }
+    }
+
+    /**
+     * More seats: tell who is on the waitlist.
+     */
+    protected function onAfterWrite(): void
+    {
+        parent::onAfterWrite();
+
+        $seats = $this->getChangedFields(['Seats'], self::CHANGE_VALUE)['Seats'] ?? null;
+        if ($seats !== null && (int) $seats['after'] > (int) $seats['before']) {
+            Waitlist::create()->seatsFreed($this);
         }
     }
 }

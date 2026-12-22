@@ -93,11 +93,7 @@ class CourseProduct extends Product
                 'OnLocation' => _t(__CLASS__ . '.FormatOnLocation', 'On location'),
                 'Online' => _t(__CLASS__ . '.FormatOnline', 'Online'),
                 'Hybrid' => _t(__CLASS__ . '.FormatHybrid', 'Hybrid (both)'),
-            ])->setDescription(_t(
-                __CLASS__ . '.FormatDesc',
-                'How this course runs. A course is never shipped; checkout skips the shipping address '
-                . '(requires silvershop-suite/shippability).'
-            )),
+            ])->setDescription(_t(__CLASS__ . '.FormatDesc', 'How this course runs.')),
             CheckboxField::create('IsSelfPaced', _t(__CLASS__ . '.IsSelfPaced', 'Self-paced (no fixed sessions)'))
                 ->setDescription(_t(
                     __CLASS__ . '.IsSelfPacedDesc',
@@ -153,8 +149,8 @@ class CourseProduct extends Product
 
     /**
      * The sessions management grid: a schedule of {@link ClassSession}s with inline date, price and seats (and, when
-     * silvershop/stock is installed, its stock column contributed via updateVariationEditableColumns), each row opening the
-     * full session edit form.
+     * silvershop/stock is installed, its stock column contributed via updateVariationEditableColumns), each row opening
+     * the full session edit form.
      */
     protected function buildSessionsGrid(): GridField
     {

@@ -32,7 +32,7 @@ class IcsGenerator
      */
     public function forOrderItem(OrderItem $item): ?string
     {
-        $event = $this->eventDataForItem($item);
+        $event = $this->eventDataForItem($item, $item->hasMethod('PaidJoinLink') ? $item->PaidJoinLink() : '');
         if ($event === null) {
             return null;
         }
@@ -47,8 +47,11 @@ class IcsGenerator
     public function forOrder(Order $order): ?string
     {
         $events = [];
+        // Asked of this order: while it is being paid, the one in the database (that a line would ask) isn't yet.
+        $isPaid = $order->IsPaid();
         foreach ($order->Items() as $item) {
-            $event = $this->eventDataForItem($item);
+            $joinLink = $isPaid && $item->hasMethod('CurrentJoinLink') ? $item->CurrentJoinLink() : '';
+            $event = $this->eventDataForItem($item, $joinLink);
             if ($event !== null) {
                 $events[] = $this->generateEvent($event);
             }
@@ -123,9 +126,10 @@ class IcsGenerator
      * Derive the event array from a placed order line's frozen session snapshot. Null when the line is not a
      * course booking or has no start time.
      *
+     * @param string $joinLink of an online session, empty when whoever gets the file may not have it (yet)
      * @return array<string, mixed>|null
      */
-    protected function eventDataForItem(OrderItem $item): ?array
+    protected function eventDataForItem(OrderItem $item, string $joinLink = ''): ?array
     {
         if (!$item->hasMethod('getIsCourseLine') || !$item->getIsCourseLine()) {
             return null;
@@ -144,10 +148,7 @@ class IcsGenerator
         $endValue = (string) $item->getField('SessionEndsAt');
         $end = $endValue !== '' ? $this->parse($endValue) : null;
 
-        $location = (string) $item->getField('SessionVenue');
-        if ((bool) $item->getField('SessionIsOnline') && (string) $item->getField('SessionJoinLink') !== '') {
-            $location = (string) $item->getField('SessionJoinLink');
-        }
+        $location = $joinLink !== '' ? $joinLink : (string) $item->getField('SessionVenue');
 
         $uid = sprintf(
             'course-item-%d-%s@%s',
@@ -158,16 +159,27 @@ class IcsGenerator
 
         return [
             'uid' => $uid,
-            'summary' => (string) ($item->getField('SessionTitle') ?: $item->Title),
-            'description' => $this->buildDescription($item),
+            'summary' => $this->courseTitle($item),
+            'description' => $this->buildDescription($item, $joinLink),
             'location' => $location,
-            'url' => (bool) $item->getField('SessionIsOnline') ? (string) $item->getField('SessionJoinLink') : '',
+            'url' => $joinLink,
             'start' => $start,
             'end' => $end,
         ];
     }
 
-    protected function buildDescription(OrderItem $item): string
+    /**
+     * What the customer sees in the calendar: the name of the course. The date is already the date of the event.
+     */
+    protected function courseTitle(OrderItem $item): string
+    {
+        $product = $item->hasMethod('Product') ? $item->Product() : null;
+        $title = $product ? trim((string) $product->Title) : '';
+
+        return $title !== '' ? $title : (string) ($item->getField('SessionTitle') ?: $item->Title);
+    }
+
+    protected function buildDescription(OrderItem $item, string $joinLink = ''): string
     {
         $parts = [];
         if ($item->hasMethod('AttendeeList')) {
@@ -182,8 +194,8 @@ class IcsGenerator
                 $parts[] = _t(self::class . '.Attendees', 'Attendees') . ': ' . implode(', ', $names);
             }
         }
-        if ((bool) $item->getField('SessionIsOnline') && (string) $item->getField('SessionJoinLink') !== '') {
-            $parts[] = (string) $item->getField('SessionJoinLink');
+        if ($joinLink !== '') {
+            $parts[] = $joinLink;
         }
 
         return implode("\n", $parts);
@@ -245,7 +257,8 @@ class IcsGenerator
     }
 
     /**
-     * Fold a content line to 75 octets with CRLF + single-space continuation (RFC 5545 §3.1).
+     * Fold a content line to 75 octets with CRLF + single-space continuation (RFC 5545 §3.1), between characters: the
+     * bytes of one character stay together.
      */
     public function fold(string $line): string
     {
@@ -255,8 +268,9 @@ class IcsGenerator
 
         $folded = '';
         $current = '';
-        foreach (str_split($line) as $char) {
-            if (strlen($current . $char) > 75) {
+        foreach (mb_str_split($line, 1, 'UTF-8') as $char) {
+            // The space that a next line starts with counts too.
+            if (strlen($current . $char) > ($folded === '' ? 75 : 74)) {
                 $folded .= ($folded === '' ? '' : "\r\n ") . $current;
                 $current = '';
             }

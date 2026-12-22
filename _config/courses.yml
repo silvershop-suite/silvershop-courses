@@ -18,11 +18,10 @@ SilverShop\Model\Order:
   extensions:
     - SilverShop\Courses\Extension\OrderCoursesExtension
 
-SilverShop\Courses\Page\CourseProduct:
+SilverShop\Courses\Model\ClassSession:
   extensions:
-    # Marks a course not-shippable. Only ever invoked by silvershop-suite/shippability, so it is a guarded no-op
-    # without that module (no hard dependency).
-    - SilverShop\Courses\Extension\CourseShippabilityExtension
+    # The seats of a session are its stock, for whoever asks silvershop/stock (the waitlist of stock-alerts does).
+    - SilverShop\Courses\Extension\SessionSeatsExtension
 ---
 Name: silvershop-courses-checkout
 After: '#silvershop-courses'

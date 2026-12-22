@@ -3,6 +3,9 @@
         <% if $SessionTitle %>
             <p class="course-line-summary__session">$SessionTitle<% if $SessionVenue %> · $SessionVenue<% end_if %></p>
         <% end_if %>
+        <% if $PaidJoinLink %>
+            <p class="course-line-summary__join"><%t SilverShop\Courses\Service\BookingConfirmationSender.JoinLink 'Join link' %>: <a href="$PaidJoinLink">$PaidJoinLink</a></p>
+        <% end_if %>
         <% if $AttendeeList %>
             <ul class="course-line-summary__attendees">
                 <% loop $AttendeeList %>

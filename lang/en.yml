@@ -8,7 +8,7 @@ en:
     FormatOnLocation: 'On location'
     FormatOnline: 'Online'
     FormatHybrid: 'Hybrid (both)'
-    FormatDesc: 'How this course runs. A course is never shipped; checkout skips the shipping address (requires silvershop-suite/shippability).'
+    FormatDesc: 'How this course runs.'
     IsSelfPaced: 'Self-paced (no fixed sessions)'
     IsSelfPacedDesc: 'When on, this course has no scheduled sessions — buying it grants immediate access to the course materials. Leave off to sell seats at the sessions below.'
     SaveFirst: 'Save this course first, then add its sessions on the "Sessions" tab.'
@@ -51,7 +51,7 @@ en:
     db_Seat: 'Seat'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Choose a date'
-    SoldOut: 'sold out (join the waitlist)'
+    SoldOut: 'sold out'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} can''t be booked any more.'
     SessionFull: '{session} has {left} seat(s) left. Change the number in your cart.'
@@ -66,8 +66,6 @@ en:
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Session'
     Attendees: 'Attendees'
-  SilverShop\Courses\Extension\CourseShippabilityExtension:
-    NotShippable: 'Course — nothing to ship.'
   SilverShop\Courses\Service\IcsGenerator:
     Attendees: 'Attendees'
   SilverShop\Courses\Service\BookingConfirmationSender:
@@ -76,6 +74,8 @@ en:
     EmailHeading: 'Your booking is confirmed'
     Reference: 'Order reference: {ref}'
     AddToCalendar: 'Add to calendar'
+    Where: 'Where'
+    JoinLink: 'Join link'
     Attached: 'A calendar invite (.ics) is attached to this email.'
   SilverShop\Courses\Admin\CourseLocationAdmin:
     MENUTITLE: 'Course venues'

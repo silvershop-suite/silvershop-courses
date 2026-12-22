@@ -8,7 +8,7 @@ it:
     FormatOnLocation: 'In presenza'
     FormatOnline: 'Online'
     FormatHybrid: 'Ibrido (entrambi)'
-    FormatDesc: 'Come si svolge questo corso. Un corso non viene mai spedito; il checkout salta l''indirizzo di spedizione (richiede silvershop-suite/shippability).'
+    FormatDesc: 'Come si svolge questo corso.'
     IsSelfPaced: 'A ritmo libero (nessuna sessione fissa)'
     IsSelfPacedDesc: 'Se attivo, questo corso non ha sessioni programmate: l''acquisto dà accesso immediato ai materiali del corso. Lascia disattivato per vendere posti nelle sessioni qui sotto.'
     SaveFirst: 'Salva prima questo corso, poi aggiungi le sue sessioni nella scheda "Sessioni".'
@@ -51,7 +51,7 @@ it:
     db_Seat: 'Posto'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Scegli una data'
-    SoldOut: 'esaurito (iscriviti alla lista d''attesa)'
+    SoldOut: 'al completo'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} non è più prenotabile.'
     SessionFull: '{session} ha ancora {left} posto/i. Modifica la quantità nel carrello.'
@@ -66,8 +66,6 @@ it:
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Sessione'
     Attendees: 'Partecipanti'
-  SilverShop\Courses\Extension\CourseShippabilityExtension:
-    NotShippable: 'Corso — niente da spedire.'
   SilverShop\Courses\Service\IcsGenerator:
     Attendees: 'Partecipanti'
   SilverShop\Courses\Service\BookingConfirmationSender:
@@ -76,6 +74,8 @@ it:
     EmailHeading: 'La tua prenotazione è confermata'
     Reference: 'Riferimento ordine: {ref}'
     AddToCalendar: 'Aggiungi al calendario'
+    Where: 'Dove'
+    JoinLink: 'Link per partecipare'
     Attached: 'A questa e-mail è allegato un invito di calendario (.ics).'
   SilverShop\Courses\Admin\CourseLocationAdmin:
     MENUTITLE: 'Sedi del corso'

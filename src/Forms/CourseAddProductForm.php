@@ -96,9 +96,8 @@ class CourseAddProductForm extends AddProductForm
     }
 
     /**
-     * Label a session option with its when/format and a sold-out note when seats are gone (silvershop/stock
-     * installed). A full session stays selectable only so the theme can route it to the waitlist; by default
-     * core's add-to-cart guard will refuse it.
+     * Label a session option with its when/format and a sold-out note when it can't be booked. A full session stays
+     * in the list so the theme can offer its waitlist; core's add-to-cart guard refuses it.
      */
     protected function sessionOptionLabel(ClassSession $session): string
     {
@@ -110,7 +109,7 @@ class CourseAddProductForm extends AddProductForm
 
         try {
             if (!$session->canPurchase()) {
-                $label .= ' — ' . _t(__CLASS__ . '.SoldOut', 'sold out (join the waitlist)');
+                $label .= ' — ' . _t(__CLASS__ . '.SoldOut', 'sold out');
             }
         } catch (\Throwable) {
             // Availability is best-effort decoration; never block rendering the picker.

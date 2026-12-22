@@ -15,11 +15,11 @@
                                     <div style="margin:14px 0;padding:12px 14px;border:1px solid #e5e5e5;background:#f8f8f8;">
                                         <p style="margin:0 0 6px;"><strong>$Product.Title</strong></p>
                                         <p style="margin:0;"><%t SilverShop\Courses\Model\ClassSession.WhenColumn 'When' %>: $SessionTitle</p>
-                                        <% if $SessionVenue %><p style="margin:0;"><%t SilverShop\Courses\Model\ClassSession.Location 'Venue' %>: $SessionVenue</p><% end_if %>
-                                        <% if $SessionJoinLink %><p style="margin:0;"><%t SilverShop\Courses\Model\ClassSession.JoinLink 'Online join link' %>: <a href="$SessionJoinLink">$SessionJoinLink</a></p><% end_if %>
+                                        <% if $SessionVenue %><p style="margin:0;"><%t SilverShop\Courses\Service\BookingConfirmationSender.Where 'Where' %>: $SessionVenue</p><% end_if %>
+                                        <% if $CurrentJoinLink %><p style="margin:0;"><%t SilverShop\Courses\Service\BookingConfirmationSender.JoinLink 'Join link' %>: <a href="$CurrentJoinLink">$CurrentJoinLink</a></p><% end_if %>
                                         <% if $AttendeeList %>
                                             <p style="margin:8px 0 0;"><%t SilverShop\Courses\Extension\OrderItemCoursesExtension.Attendees 'Attendees' %>:</p>
-                                            <ul style="margin:4px 0 0;padding-left:18px;"><% loop $AttendeeList %><li>$Seat. $Summary</li><% end_loop %></ul>
+                                            <ol style="margin:4px 0 0;padding-left:18px;"><% loop $AttendeeList %><li>$Summary</li><% end_loop %></ol>
                                         <% end_if %>
                                         <% if $AddToCalendarLink %><p style="margin:10px 0 0;"><a class="silvershop-email__btn" href="$AddToCalendarLink"><%t SilverShop\Courses\Service\BookingConfirmationSender.AddToCalendar 'Add to calendar' %></a></p><% end_if %>
                                     </div>

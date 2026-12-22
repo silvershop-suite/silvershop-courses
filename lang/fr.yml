@@ -8,7 +8,7 @@ fr:
     FormatOnLocation: 'Sur place'
     FormatOnline: 'En ligne'
     FormatHybrid: 'Hybride (les deux)'
-    FormatDesc: 'Comment ce cours se déroule. Un cours n''est jamais expédié ; le paiement ignore l''adresse de livraison (nécessite silvershop-suite/shippability).'
+    FormatDesc: 'Comment ce cours se déroule.'
     IsSelfPaced: 'À votre rythme (pas de séances fixes)'
     IsSelfPacedDesc: 'Si activé, ce cours n''a pas de séances programmées — l''achat donne un accès immédiat aux supports du cours. Laissez décoché pour vendre des places aux séances ci-dessous.'
     SaveFirst: 'Enregistrez d''abord ce cours, puis ajoutez ses séances dans l''onglet « Séances ».'
@@ -51,7 +51,7 @@ fr:
     db_Seat: 'Place'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Choisissez une date'
-    SoldOut: 'complet (inscrivez-vous sur la liste d''attente)'
+    SoldOut: 'complet'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} ne peut plus être réservée.'
     SessionFull: 'Il reste {left} place(s) pour {session}. Modifiez la quantité dans votre panier.'
@@ -66,8 +66,6 @@ fr:
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Séance'
     Attendees: 'Participants'
-  SilverShop\Courses\Extension\CourseShippabilityExtension:
-    NotShippable: 'Cours — rien à expédier.'
   SilverShop\Courses\Service\IcsGenerator:
     Attendees: 'Participants'
   SilverShop\Courses\Service\BookingConfirmationSender:
@@ -76,6 +74,8 @@ fr:
     EmailHeading: 'Votre réservation est confirmée'
     Reference: 'Référence de commande : {ref}'
     AddToCalendar: 'Ajouter au calendrier'
+    Where: 'Où'
+    JoinLink: 'Lien pour participer'
     Attached: 'Une invitation d''agenda (.ics) est jointe à cet e-mail.'
   SilverShop\Courses\Admin\CourseLocationAdmin:
     MENUTITLE: 'Lieux de cours'

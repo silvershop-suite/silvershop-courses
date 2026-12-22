@@ -63,13 +63,24 @@ class OrderItemCoursesExtension extends Extension
 
     /**
      * The course session this line books, when it is a course line — resolved from the line's buyable (a
-     * {@link ClassSession} is a Variation, so it is the item's ProductVariation). Null for any non-course line.
+     * {@link ClassSession} is a Variation, so it is the item's ProductVariation). Null for any non-course line. On a
+     * placed order this is the session as it was then; {@see currentCourseSession()} is the one of today.
      */
     public function getCourseSession(): ?ClassSession
     {
         $buyable = $this->getOwner()->Buyable();
 
         return $buyable instanceof ClassSession ? $buyable : null;
+    }
+
+    /**
+     * The session of this line as it is now, or null when it is gone.
+     */
+    public function currentCourseSession(): ?ClassSession
+    {
+        $id = (int) $this->getOwner()->getField('ProductVariationID');
+
+        return $id > 0 ? ClassSession::get()->byID($id) : null;
     }
 
     /**
@@ -103,6 +114,34 @@ class OrderItemCoursesExtension extends Extension
         if (!$owner->getField('CalendarToken')) {
             $owner->setField('CalendarToken', bin2hex(random_bytes(16)));
         }
+    }
+
+    /**
+     * The join link of an online session as it is now: an organiser often makes it after the first bookings. The one
+     * from when the order was placed when the session is gone. Doesn't look at the payment: for a page or a file use
+     * {@see PaidJoinLink()}.
+     */
+    public function CurrentJoinLink(): string
+    {
+        $owner = $this->getOwner();
+        $session = $this->currentCourseSession();
+        if ($session instanceof ClassSession) {
+            return $session->IsOnline ? (string) $session->JoinLink : '';
+        }
+
+        return $owner->getField('SessionIsOnline') ? (string) $owner->getField('SessionJoinLink') : '';
+    }
+
+    /**
+     * The join link for who may have it: empty until the order is paid, and once it is cancelled.
+     */
+    public function PaidJoinLink(): string
+    {
+        $order = $this->getOwner()->Order();
+        $isPaid = $order && $order->exists() && $order->IsPaid()
+            && in_array($order->Status, ClassSession::bookedStatuses(), true);
+
+        return $isPaid ? $this->CurrentJoinLink() : '';
     }
 
     /**

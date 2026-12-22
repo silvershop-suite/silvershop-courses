@@ -107,6 +107,46 @@ class OrderCoursesExtensionTest extends SapphireTest
         $this->assertSame([(int) $item->ID], CourseSeamSpy::$granted);
     }
 
+    /**
+     * A self-paced course has no session, but buying it does give access.
+     */
+    public function testOnPaidFiresAccessGrantedSeamForASelfPacedCourse(): void
+    {
+        $course = CourseProduct::create(['Title' => 'Watercolours at home', 'IsSelfPaced' => true]);
+        $course->write();
+        $course->publishRecursive();
+        $order = Order::create();
+        $order->write();
+        $item = ProductOrderItem::create(['ProductID' => $course->ID, 'Quantity' => 1, 'OrderID' => $order->ID]);
+        $item->write();
+
+        $order->extend('onPaid');
+
+        $this->assertSame([(int) $item->ID], CourseSeamSpy::$granted);
+        $this->assertFalse($order->hasCourseItems(), 'no session, so no booking to confirm');
+    }
+
+    /**
+     * An order with only courses has nothing to deliver; with something else in it, it does.
+     */
+    public function testOnlyCoursesNeedNoShippingMethod(): void
+    {
+        [$order] = $this->courseOrder();
+        $needed = true;
+        $order->extend('updateNeedsShippingMethod', $needed);
+        $this->assertFalse($needed);
+
+        ProductOrderItem::create(['Quantity' => 1, 'OrderID' => $order->ID])->write();
+        $order = Order::get()->byID($order->ID);
+        $needed = true;
+        $order->extend('updateNeedsShippingMethod', $needed);
+        $this->assertTrue($needed);
+
+        $empty = Order::create();
+        $empty->write();
+        $this->assertFalse($empty->hasOnlyCourses());
+    }
+
     public function testOnPaidDoesNothingWithoutCourseLines(): void
     {
         $order = Order::create();

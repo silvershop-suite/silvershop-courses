@@ -7,9 +7,12 @@ namespace SilverShop\Courses\Tests\Extension;
 use SilverShop\Courses\Model\Attendee;
 use SilverShop\Courses\Model\ClassSession;
 use SilverShop\Courses\Page\CourseProduct;
+use SilverShop\Courses\Service\IcsGenerator;
+use SilverShop\Model\Order;
 use SilverShop\Model\Product\OrderItem as ProductOrderItem;
 use SilverShop\Model\Variation\OrderItem as VariationOrderItem;
 use SilverStripe\Dev\SapphireTest;
+use SilverStripe\ORM\DB;
 
 class OrderItemCoursesExtensionTest extends SapphireTest
 {
@@ -116,6 +119,47 @@ class OrderItemCoursesExtensionTest extends SapphireTest
         $this->assertSame('Alice', $list->first()->Name);
         $this->assertStringContainsString('Alice <alice@example.com>', $item->getCourseAttendeesCMSSummary());
         $this->assertStringContainsString('Bob <bob@example.com>', $item->getCourseAttendeesCMSSummary());
+    }
+
+    /**
+     * The join link is for who has paid, on the line and in the calendar file, and it is the session's link of today.
+     */
+    public function testTheJoinLinkIsForWhoHasPaid(): void
+    {
+        $session = $this->makeSession();
+        $session->Product()->publishRecursive();
+        $order = Order::create();
+        $order->write();
+        $item = $this->makeCourseItem($session);
+        $item->OrderID = $order->ID;
+        $item->onPlacement();
+        $item->write();
+        $line = static fn (): VariationOrderItem => VariationOrderItem::get()->byID($item->ID);
+        $file = static function () use ($line): string {
+            return str_replace("\r\n ", '', (string) IcsGenerator::create()->forOrderItem($line()));
+        };
+        $setStatus = static fn (string $status) => DB::prepared_query(
+            'UPDATE "SilverShop_Order" SET "Status" = ?, "Paid" = ? WHERE "ID" = ?',
+            [$status, $status === 'Unpaid' ? null : '2026-10-01 10:00:00', $order->ID]
+        );
+
+        $setStatus('Unpaid');
+        $this->assertSame('', $line()->PaidJoinLink());
+        $this->assertSame('Online', $line()->SessionVenue);
+        $this->assertStringNotContainsString('zoom.example', $file());
+        $this->assertStringContainsString('LOCATION:Online', $file());
+        $this->assertStringContainsString('SUMMARY:Pottery', $file(), 'the course, not the date');
+
+        $setStatus('Paid');
+        $this->assertSame('https://zoom.example/abc', $line()->PaidJoinLink());
+        $this->assertStringContainsString('LOCATION:https://zoom.example/abc', $file());
+
+        $session->JoinLink = 'https://zoom.example/new';
+        $session->write();
+        $this->assertSame('https://zoom.example/new', $line()->PaidJoinLink());
+
+        $setStatus('AdminCancelled');
+        $this->assertSame('', $line()->PaidJoinLink(), 'not for a booking that was cancelled');
     }
 
     public function testAddToCalendarLinkAfterPlacement(): void
