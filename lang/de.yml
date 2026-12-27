@@ -34,6 +34,30 @@ de:
     WhenColumn: 'Wann'
     FormatColumn: 'Format'
     PriceColumn: 'Preis'
+    MinSeats: 'Findet statt ab'
+    MinSeatsDesc: 'Die Anzahl Personen, die dieser Termin braucht. Sobald so viele gebucht haben, sehen Kunden, dass er stattfindet. Leer: kein Minimum. Nichts wird von selbst abgesagt.'
+    IsClosed: 'Für Buchungen geschlossen'
+    IsClosedDesc: 'Niemand kann ihn mehr buchen, zum Beispiel wenn er durch telefonische Buchungen voll ist. Kunden sehen ihn als ausgebucht.'
+    Full: 'ausgebucht'
+    GoesAhead: 'findet statt'
+    SeatsLeft:
+      one: 'noch {count} Platz'
+      other: 'noch {count} Plätze'
+    BookedOf: '{booked} von {seats}'
+    BookedColumn: 'Gebucht'
+    StatusColumn: 'Status'
+    StatusClosed: 'Geschlossen'
+    StatusFull: 'Ausgebucht'
+    StatusGoesAhead: 'Findet statt'
+    StatusNeedsMore: 'Noch {count} nötig'
+    RefusePast: 'Dieser Termin ist vorbei.'
+    RefuseFull: 'Dieser Termin ist ausgebucht.'
+    RefuseOnlyLeft:
+      one: 'Nur noch {count} Platz frei an diesem Termin.'
+      other: 'Nur noch {count} Plätze frei an diesem Termin.'
+    StatusPast: 'Vorbei'
+    StatusOpen: 'Offen'
+    ClosedColumn: 'Geschlossen'
   SilverShop\Courses\Model\CourseLocation:
     SINGULARNAME: 'Kursort'
     PLURALNAME: 'Kursorte'
@@ -51,7 +75,6 @@ de:
     db_Seat: 'Platz'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Datum wählen'
-    SoldOut: 'ausgebucht'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} kann nicht mehr gebucht werden.'
     SessionFull: '{session} hat noch {left} freie(n) Platz/Plätze. Ändern Sie die Anzahl im Warenkorb.'
@@ -66,6 +89,7 @@ de:
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Termin'
     Attendees: 'Teilnehmer'
+    AttendeeSeat: 'Teilnehmer {seat}'
   SilverShop\Courses\Service\IcsGenerator:
     Attendees: 'Teilnehmer'
   SilverShop\Courses\Service\BookingConfirmationSender:
@@ -77,5 +101,8 @@ de:
     Where: 'Wo'
     JoinLink: 'Teilnahmelink'
     Attached: 'Eine Kalendereinladung (.ics) ist dieser E-Mail beigefügt.'
+    PayOnTheDay: 'Sie bezahlen am Tag selbst.'
   SilverShop\Courses\Admin\CourseLocationAdmin:
     MENUTITLE: 'Kursorte'
+  Gateway:
+    PayOnTheDay: 'Am Tag selbst bezahlen'

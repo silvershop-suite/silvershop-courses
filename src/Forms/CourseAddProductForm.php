@@ -96,25 +96,20 @@ class CourseAddProductForm extends AddProductForm
     }
 
     /**
-     * Label a session option with its when/format and a sold-out note when it can't be booked. A full session stays
-     * in the list so the theme can offer its waitlist; core's add-to-cart guard refuses it.
+     * Label a session option with its when/format and what a customer should know: full, goes ahead, a few seats left
+     * ({@see ClassSession::getAvailabilityNote()}). A full session stays in the list so the theme can offer its
+     * waitlist; adding it gives a message that it is full ({@see ClassSession::refusal()}).
      */
     protected function sessionOptionLabel(ClassSession $session): string
     {
-        $label = $session->getTitle();
-        $format = $session->getFormatLabel();
-        if ($format !== '') {
-            $label .= ' · ' . $format;
-        }
+        $parts = [$session->getTitle(), $session->getFormatLabel()];
 
         try {
-            if (!$session->canPurchase()) {
-                $label .= ' — ' . _t(__CLASS__ . '.SoldOut', 'sold out');
-            }
+            $parts[] = $session->getAvailabilityNote();
         } catch (\Throwable) {
             // Availability is best-effort decoration; never block rendering the picker.
         }
 
-        return $label;
+        return implode(' · ', array_filter($parts, static fn (string $part): bool => $part !== ''));
     }
 }

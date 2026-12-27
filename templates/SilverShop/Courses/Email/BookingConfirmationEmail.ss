@@ -11,6 +11,7 @@
                         <tr>
                             <td class="silvershop-email__intro silvershop-typography" colspan="2">
                                 <% if $Order %><p><%t SilverShop\Courses\Service\BookingConfirmationSender.Reference 'Order reference: {ref}' ref=$Order.Reference %></p><% end_if %>
+                                <% if $PaysOnTheDay %><p><%t SilverShop\Courses\Service\BookingConfirmationSender.PayOnTheDay 'You pay on the day.' %></p><% end_if %>
                                 <% loop $CourseItems %>
                                     <div style="margin:14px 0;padding:12px 14px;border:1px solid #e5e5e5;background:#f8f8f8;">
                                         <p style="margin:0 0 6px;"><strong>$Product.Title</strong></p>

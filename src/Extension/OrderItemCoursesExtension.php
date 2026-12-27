@@ -190,6 +190,25 @@ class OrderItemCoursesExtension extends Extension
     }
 
     /**
+     * The attendees under the line on the order screen of silvershop-suite/order-admin: one row per seat.
+     *
+     * @param ArrayList<ArrayData> $details
+     */
+    public function updateOrderAdminLineDetails(ArrayList $details): void
+    {
+        foreach ($this->getOwner()->Attendees()->sort('Seat') as $attendee) {
+            $summary = $attendee->getSummary();
+            if ($summary === '') {
+                continue;
+            }
+            $details->push(ArrayData::create([
+                'Label' => _t(self::class . '.AttendeeSeat', 'Attendee {seat}', ['seat' => (int) $attendee->Seat]),
+                'Value' => $summary,
+            ]));
+        }
+    }
+
+    /**
      * Compact "Name <email>; Name <email>" roster for the CMS order-item grid column (the organiser's view).
      */
     public function getCourseAttendeesCMSSummary(): string

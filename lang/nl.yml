@@ -34,6 +34,30 @@ nl:
     WhenColumn: 'Wanneer'
     FormatColumn: 'Vorm'
     PriceColumn: 'Prijs'
+    MinSeats: 'Gaat door vanaf'
+    MinSeatsDesc: 'Het aantal mensen dat deze sessie nodig heeft. Zodra zoveel mensen geboekt hebben, zien klanten dat hij doorgaat. Leeg: geen minimum. Er wordt niets vanzelf geannuleerd.'
+    IsClosed: 'Gesloten voor boekingen'
+    IsClosedDesc: 'Niemand kan hem nog boeken, bijvoorbeeld als hij vol is door boekingen via de telefoon. Klanten zien hem als vol.'
+    Full: 'vol'
+    GoesAhead: 'gaat door'
+    SeatsLeft:
+      one: 'nog {count} plaats'
+      other: 'nog {count} plaatsen'
+    BookedOf: '{booked} van {seats}'
+    BookedColumn: 'Geboekt'
+    StatusColumn: 'Status'
+    StatusClosed: 'Gesloten'
+    StatusFull: 'Vol'
+    StatusGoesAhead: 'Gaat door'
+    StatusNeedsMore: 'Nog {count} nodig'
+    RefusePast: 'Deze datum is voorbij.'
+    RefuseFull: 'Deze datum is vol.'
+    RefuseOnlyLeft:
+      one: 'Nog maar {count} plaats vrij op deze datum.'
+      other: 'Nog maar {count} plaatsen vrij op deze datum.'
+    StatusPast: 'Voorbij'
+    StatusOpen: 'Open'
+    ClosedColumn: 'Gesloten'
   SilverShop\Courses\Model\CourseLocation:
     SINGULARNAME: 'Cursuslocatie'
     PLURALNAME: 'Cursuslocaties'
@@ -51,7 +75,6 @@ nl:
     db_Seat: 'Plaats'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Kies een datum'
-    SoldOut: 'vol'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} is niet meer te boeken.'
     SessionFull: '{session} heeft nog {left} plaats(en). Pas het aantal in de winkelwagen aan.'
@@ -66,6 +89,7 @@ nl:
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Sessie'
     Attendees: 'Deelnemers'
+    AttendeeSeat: 'Deelnemer {seat}'
   SilverShop\Courses\Service\IcsGenerator:
     Attendees: 'Deelnemers'
   SilverShop\Courses\Service\BookingConfirmationSender:
@@ -77,5 +101,8 @@ nl:
     Where: 'Waar'
     JoinLink: 'Link om mee te doen'
     Attached: 'Een agenda-uitnodiging (.ics) is bij deze e-mail gevoegd.'
+    PayOnTheDay: 'Betaling op de dag zelf.'
   SilverShop\Courses\Admin\CourseLocationAdmin:
     MENUTITLE: 'Cursuslocaties'
+  Gateway:
+    PayOnTheDay: 'Betalen op de dag zelf'

@@ -1,6 +1,8 @@
 <%t SilverShop\Courses\Service\BookingConfirmationSender.EmailHeading 'Your booking is confirmed' %>
 <% if $Order %>
 <%t SilverShop\Courses\Service\BookingConfirmationSender.Reference 'Order reference: {ref}' ref=$Order.Reference %>
+<% end_if %><% if $PaysOnTheDay %>
+<%t SilverShop\Courses\Service\BookingConfirmationSender.PayOnTheDay 'You pay on the day.' %>
 <% end_if %>
 <% loop $CourseItems %>
 ----------------------------------------

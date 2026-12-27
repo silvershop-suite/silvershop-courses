@@ -46,7 +46,8 @@
         "silvershop-suite/downloads": "Course materials: files (slides, PDFs) for who has paid.",
         "silvershop-suite/order-notifications": "Your own email per order status, next to the booking confirmation.",
         "silvershop-suite/invoicing": "Invoices for bookings.",
-        "silvershop-suite/storefront-components": "The dates as choices, the form for the waitlist, and a checkout that asks no delivery for a course (1.0.4 or later)."
+        "silvershop-suite/storefront-components": "The dates as choices, the form for the waitlist, and a checkout that asks no delivery for a course (1.0.4 or later).",
+        "omnipay/manual": "Needed for \"pay on the day\" (OrderCoursesExtension.pay_on_the_day): its payment method is omnipay's Manual gateway."
     },
     "scripts": {
         "test": "vendor/bin/phpunit",

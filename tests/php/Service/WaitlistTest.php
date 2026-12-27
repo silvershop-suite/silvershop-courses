@@ -146,6 +146,20 @@ class WaitlistTest extends SapphireTest
         $this->assertSame(1, $this->jobs());
     }
 
+    public function testOpeningAClosedSessionTellsWhoWaits(): void
+    {
+        [$session, $order] = $this->fullSession();
+        $session->Seats = 3;
+        $session->IsClosed = true;
+        $session->write();
+        $this->wait($session);
+        $before = $this->jobs();
+
+        $session->IsClosed = false;
+        $session->write();
+        $this->assertSame($before + 1, $this->jobs());
+    }
+
     public function testNobodyIsToldAboutASessionThatHasStarted(): void
     {
         [$session, $order] = $this->fullSession('2020-01-01 10:00:00');

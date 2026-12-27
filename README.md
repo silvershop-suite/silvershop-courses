@@ -7,12 +7,18 @@ history) with no new machinery. What this module adds is the *booking* layer:
 - **Scheduled, seat-limited sessions** — a course has one or more dated sessions (online or on-location), each with
   its own price and seat capacity.
 - **Seats** — a number per session. Placed orders count, cancelled ones don't. A full session, and one that has
-  started, can't be booked.
+  started, can't be booked. A session can be closed by hand, and the date choice says "full", "goes ahead" or how
+  few seats are left.
+- **Minimum** — "goes ahead from 8": customers see when a session goes ahead, staff see how many it still needs.
+- **Pay on the day** — optional, for a cart with nothing but courses: the booking is placed unpaid, holds its seats and
+  gets its confirmation at once.
 - **Waitlist** — customers can ask for an email when a full session has a seat again, with
   [`silvershop-suite/stock-alerts`](https://github.com/silvershop-suite/silvershop-stock-alerts).
 - **Per-seat attendee capture at checkout** — a name/email per booked seat, so a qty-3 booking names three people.
 - **Booking confirmation email + `.ics`** — a calendar invite is generated and attached, with a tokenised
-  "Add to calendar" link.
+  "Add to calendar" link. It goes once per order.
+- **Attendees on the order screen** of [`silvershop-suite/order-admin`](https://github.com/silvershop-suite/silvershop-order-admin),
+  under the booked line.
 - **Course materials** — gated downloadable files via
   [`silvershop-suite/downloads`](https://github.com/silvershop-suite/silvershop-downloads).
 
@@ -39,6 +45,8 @@ Everything below is **optional** (`suggest`) and consumed guarded, so courses wo
 | `silvershop-suite/downloads` | Course materials (paid-grant gated files) |
 | `silvershop-suite/order-notifications` | Your own email per order status, next to the booking confirmation |
 | `silvershop-suite/storefront-components` | The dates as choices, the waitlist form, and a checkout without delivery |
+| `silvershop-suite/order-admin` (1.0.2+) | The attendees under the line on the order screen |
+| `omnipay/manual` | [Pay on the day](#pay-on-the-day) |
 
 ## Modelling
 
@@ -54,6 +62,21 @@ fields.
 Fill in **Seats** for every session, in the course's Sessions tab or on the session itself. Empty means that nobody can
 book it; the course shows a warning. With `silvershop/stock` you can keep stock for a session instead and leave Seats
 empty. When a session has both, the seats count.
+
+The Sessions tab shows per session how many seats are **booked** ("10 of 12") and its **status**: open, goes ahead,
+needs 3 more, full, closed or past.
+
+**Closed for booking** stops all bookings, for instance when a session is full through bookings made by phone.
+Customers see it as full; opening it again tells who is on the waitlist.
+
+**Goes ahead from** is the minimum. The seats that count are the same as above: placed orders (also unpaid ones that
+pay on the day), not carts or cancelled ones. Once it is reached the date choice says "goes ahead". Nothing is
+cancelled by itself: staff see "needs 3 more" and decide.
+
+The date choice of `CourseAddProductForm` adds to each date what a customer should know (`ClassSession::
+getAvailabilityNote()`): "full", "goes ahead", and "2 seats left" once `ClassSession.few_seats_left` (3) or fewer are
+left. Adding more seats than there are says so ("This date is full.", "Only 1 seat left on this date."), in the cart's
+own check, so also when a theme adds to the cart without reloading the page and on the cart page.
 
 ### Waitlist
 
@@ -83,6 +106,21 @@ or change later is the one they see from then on.
 A **self-paced course** (`IsSelfPaced`) has no sessions — buying it is a plain product purchase that grants immediate
 access to the materials.
 
+### Pay on the day
+
+```yaml
+SilverShop\Courses\Extension\OrderCoursesExtension:
+  pay_on_the_day: true
+```
+
+With a cart that holds nothing but courses, the checkout then offers **pay on the day** next to the shop's other
+payment methods; with anything else in the cart it doesn't. It is omnipay's Manual gateway under the name
+`PayOnTheDay` (configured by this module), so `omnipay/manual` must be installed (not only for development). Its label
+is a translation: `Gateway.PayOnTheDay` ("Pay on the day"), to change in the project's own lang files.
+
+Such a booking is placed unpaid and holds its seats. The booking email goes when it is placed, with "You pay on the
+day."; when staff mark the order as paid it doesn't go again. A booking paid online gets it when the payment is in.
+
 ## The LMS integration seam
 
 On a paid order, for each line with a course the module fires an extension hook on the `Order` (`$session` is null for a
@@ -105,6 +143,12 @@ access on purchase". A no-op when nothing implements it.
 # Turn off the built-in booking confirmation (e.g. to let order-notifications own it)
 SilverShop\Courses\Extension\OrderCoursesExtension:
   send_booking_confirmation: false
+  # Offer "pay on the day" for a cart with only courses (needs omnipay/manual)
+  pay_on_the_day: false
+
+# Show "2 seats left" in the date choice once this many or fewer are left (0: never)
+SilverShop\Courses\Model\ClassSession:
+  few_seats_left: 3
 
 # Attendee capture
 SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:

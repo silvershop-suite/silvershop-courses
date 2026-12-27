@@ -34,6 +34,30 @@ fr:
     WhenColumn: 'Quand'
     FormatColumn: 'Format'
     PriceColumn: 'Prix'
+    MinSeats: 'A lieu à partir de'
+    MinSeatsDesc: 'Le nombre de personnes nécessaires pour cette séance. Dès que ce nombre a réservé, les clients voient qu''elle a lieu. Vide : pas de minimum. Rien n''est annulé automatiquement.'
+    IsClosed: 'Fermée aux réservations'
+    IsClosedDesc: 'Plus personne ne peut la réserver, par exemple quand elle est complète par des réservations par téléphone. Les clients la voient complète.'
+    Full: 'complet'
+    GoesAhead: 'a lieu'
+    SeatsLeft:
+      one: 'encore {count} place'
+      other: 'encore {count} places'
+    BookedOf: '{booked} sur {seats}'
+    BookedColumn: 'Réservé'
+    StatusColumn: 'Statut'
+    StatusClosed: 'Fermée'
+    StatusFull: 'Complète'
+    StatusGoesAhead: 'A lieu'
+    StatusNeedsMore: 'Encore {count} nécessaire(s)'
+    RefusePast: 'Cette date est passée.'
+    RefuseFull: 'Cette date est complète.'
+    RefuseOnlyLeft:
+      one: 'Plus que {count} place libre à cette date.'
+      other: 'Plus que {count} places libres à cette date.'
+    StatusPast: 'Passée'
+    StatusOpen: 'Ouverte'
+    ClosedColumn: 'Fermée'
   SilverShop\Courses\Model\CourseLocation:
     SINGULARNAME: 'Lieu de cours'
     PLURALNAME: 'Lieux de cours'
@@ -51,7 +75,6 @@ fr:
     db_Seat: 'Place'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Choisissez une date'
-    SoldOut: 'complet'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} ne peut plus être réservée.'
     SessionFull: 'Il reste {left} place(s) pour {session}. Modifiez la quantité dans votre panier.'
@@ -66,6 +89,7 @@ fr:
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Séance'
     Attendees: 'Participants'
+    AttendeeSeat: 'Participant {seat}'
   SilverShop\Courses\Service\IcsGenerator:
     Attendees: 'Participants'
   SilverShop\Courses\Service\BookingConfirmationSender:
@@ -77,5 +101,8 @@ fr:
     Where: 'Où'
     JoinLink: 'Lien pour participer'
     Attached: 'Une invitation d''agenda (.ics) est jointe à cet e-mail.'
+    PayOnTheDay: 'Vous payez le jour même.'
   SilverShop\Courses\Admin\CourseLocationAdmin:
     MENUTITLE: 'Lieux de cours'
+  Gateway:
+    PayOnTheDay: 'Payer le jour même'

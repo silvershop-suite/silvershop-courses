@@ -182,4 +182,90 @@ class ClassSessionTest extends SapphireTest
         $this->assertNull($session->seatsLeft());
         $this->assertFalse($session->canPurchase());
     }
+
+    /**
+     * Closed: nobody can book it, customers see it as full, staff as closed.
+     */
+    public function testAClosedSessionCanNotBeBooked(): void
+    {
+        $session = $this->bookable(10);
+        $session->IsClosed = true;
+        $session->write();
+
+        $this->assertFalse($session->canPurchase());
+        $this->assertTrue($session->getIsFull());
+        $this->assertSame('full', $session->getAvailabilityNote());
+        $this->assertSame('Closed', $session->getBookingStatus());
+    }
+
+    /**
+     * The minimum counts the seats of placed orders, unpaid ones too (paid on the day), not carts or cancelled ones.
+     */
+    public function testTheMinimum(): void
+    {
+        $session = $this->bookable(12);
+        $session->MinSeats = 8;
+        $session->write();
+        $this->book($session, 5, 'Paid');
+        $this->book($session, 4, 'Cart');
+        $this->book($session, 4, 'MemberCancelled');
+
+        $this->assertFalse($session->getGoesAhead());
+        $this->assertSame(3, $session->seatsToGo());
+        $this->assertSame('Needs 3 more', $session->getBookingStatus());
+        $this->assertSame('', $session->getAvailabilityNote());
+
+        $this->book($session, 3, 'Unpaid');
+        $this->assertTrue($session->getGoesAhead());
+        $this->assertSame(0, $session->seatsToGo());
+        $this->assertSame('Goes ahead', $session->getBookingStatus());
+        $this->assertSame('goes ahead', $session->getAvailabilityNote());
+        $this->assertSame('8 of 12', $session->getBookedLabel());
+    }
+
+    /**
+     * Without a minimum nothing is said about going ahead.
+     */
+    public function testNoMinimumNoGoingAhead(): void
+    {
+        $session = $this->bookable(12);
+        $this->book($session, 10, 'Paid');
+
+        $this->assertFalse($session->getGoesAhead());
+        $this->assertSame('Open', $session->getBookingStatus());
+        $this->assertSame('Past', $this->bookable(12, '2000-01-01 10:00:00')->getBookingStatus());
+    }
+
+    /**
+     * A few seats left are told to the customer; a full session says it is full.
+     */
+    public function testFewSeatsLeftAreShown(): void
+    {
+        ClassSession::config()->set('few_seats_left', 3);
+        $session = $this->bookable(10);
+        $this->book($session, 6, 'Paid');
+        $this->assertSame('', $session->getAvailabilityNote(), 'four left');
+
+        $this->book($session, 2, 'Paid');
+        $this->assertSame('2 seats left', $session->getAvailabilityNote());
+
+        $session->MinSeats = 8;
+        $session->write();
+        $this->assertSame('goes ahead · 2 seats left', $session->getAvailabilityNote());
+
+        $this->book($session, 2, 'Paid');
+        $this->assertSame('full', $session->getAvailabilityNote());
+        $this->assertSame('Full', $session->getBookingStatus());
+
+        ClassSession::config()->set('few_seats_left', 0);
+        $this->assertSame('full', $session->getAvailabilityNote(), 'full is always said');
+    }
+
+    /**
+     * A session that started says nothing about seats.
+     */
+    public function testAPastSessionHasNoNote(): void
+    {
+        $this->assertSame('', $this->bookable(1, '2000-01-01 10:00:00')->getAvailabilityNote());
+    }
 }

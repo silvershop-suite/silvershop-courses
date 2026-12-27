@@ -41,6 +41,8 @@ use SilverStripe\Security\Member;
  * @property ?string $StartDateTime
  * @property ?string $EndDateTime
  * @property int $Seats
+ * @property int $MinSeats
+ * @property bool $IsClosed
  * @property bool $IsOnline
  * @property ?string $JoinLink
  * @property int $LocationID
@@ -58,6 +60,8 @@ class ClassSession extends Variation
         'StartDateTime' => 'Datetime',
         'EndDateTime' => 'Datetime',
         'Seats' => 'Int',
+        'MinSeats' => 'Int',
+        'IsClosed' => 'Boolean',
         'IsOnline' => 'Boolean',
         'JoinLink' => 'Varchar(512)',
     ];
@@ -86,6 +90,11 @@ class ClassSession extends Variation
     private static string $label_format = 'EEE d MMM y, HH:mm';
 
     /**
+     * Customers see how many seats are left once this many or fewer are. 0: never.
+     */
+    private static int $few_seats_left = 3;
+
+    /**
      * Present the session with its real date/online/venue fields instead of the attribute-tuple matrix the
      * Variation base scaffolds. Price is kept (inherited pricing); stock/materials still contribute via the
      * updateCMSFields extension pass fired at the end.
@@ -101,6 +110,18 @@ class ClassSession extends Variation
                     __CLASS__ . '.SeatsDesc',
                     'How many people can book this session. Empty: it can\'t be booked, unless silvershop/stock has '
                     . 'stock for it.'
+                )),
+            NumericField::create('MinSeats', _t(__CLASS__ . '.MinSeats', 'Goes ahead from'))
+                ->setDescription(_t(
+                    __CLASS__ . '.MinSeatsDesc',
+                    'The number of people this session needs. Once that many have booked, customers see that it goes '
+                    . 'ahead. Empty: no minimum. Nothing is cancelled by itself.'
+                )),
+            CheckboxField::create('IsClosed', _t(__CLASS__ . '.IsClosed', 'Closed for booking'))
+                ->setDescription(_t(
+                    __CLASS__ . '.IsClosedDesc',
+                    'Nobody can book it any more, for instance when it is full through bookings made by phone. '
+                    . 'Customers see it as full.'
                 )),
             TextField::create('InternalItemID', _t('SilverShop\Page\Product.Code', 'Product Code'))
                 ->setDescription(_t(
@@ -233,7 +254,7 @@ class ClassSession extends Variation
      */
     public function canPurchase(?Member $member = null, int $quantity = 1): bool
     {
-        if (!$this->isUpcoming()) {
+        if (!$this->isUpcoming() || (bool) $this->IsClosed) {
             return false;
         }
         $seats = (int) $this->Seats;
@@ -286,6 +307,130 @@ class ClassSession extends Variation
     }
 
     /**
+     * Full: closed for booking, or no seat left.
+     */
+    public function getIsFull(): bool
+    {
+        return (bool) $this->IsClosed || $this->seatsLeft() === 0;
+    }
+
+    /**
+     * Whether the minimum is reached, so the session goes ahead. False without a minimum.
+     */
+    public function getGoesAhead(): bool
+    {
+        $minimum = (int) $this->MinSeats;
+
+        return $minimum > 0 && $this->bookedSeats() >= $minimum;
+    }
+
+    /**
+     * How many more people the session needs to reach its minimum; 0 when reached or without a minimum.
+     */
+    public function seatsToGo(): int
+    {
+        $minimum = (int) $this->MinSeats;
+
+        return $minimum > 0 ? max(0, $minimum - $this->bookedSeats()) : 0;
+    }
+
+    /**
+     * What a customer should know when choosing this date, or '' for nothing: "full", "goes ahead", "2 seats left".
+     */
+    public function getAvailabilityNote(): string
+    {
+        if (!$this->isUpcoming()) {
+            return '';
+        }
+        if ($this->getIsFull()) {
+            return _t(__CLASS__ . '.Full', 'full');
+        }
+
+        $notes = [];
+        if ($this->getGoesAhead()) {
+            $notes[] = _t(__CLASS__ . '.GoesAhead', 'goes ahead');
+        }
+        $left = $this->seatsLeft();
+        $few = (int) static::config()->get('few_seats_left');
+        if ($left !== null && $few > 0 && $left <= $few) {
+            $notes[] = _t(
+                __CLASS__ . '.SeatsLeft',
+                '{count} seat left|{count} seats left',
+                ['count' => $left]
+            );
+        }
+
+        return implode(' · ', $notes);
+    }
+
+    /**
+     * Why this many seats can't be booked, or null when they can: "This date is full.", "Only 1 seat left on this
+     * date."
+     * The cart says it ({@see \SilverShop\Courses\Extension\OrderCoursesExtension::updateCartItemModification()})
+     * instead of core's "This Session cannot be purchased".
+     */
+    public function refusal(int $seats): ?string
+    {
+        if ($this->canPurchase(null, max(1, $seats))) {
+            return null;
+        }
+        if (!$this->isUpcoming()) {
+            return _t(__CLASS__ . '.RefusePast', 'This date has passed.');
+        }
+        if ($this->getIsFull()) {
+            return _t(__CLASS__ . '.RefuseFull', 'This date is full.');
+        }
+        $left = $this->seatsLeft();
+        if ($left !== null && $left < $seats) {
+            return _t(
+                __CLASS__ . '.RefuseOnlyLeft',
+                'Only {count} seat left on this date.|Only {count} seats left on this date.',
+                ['count' => $left]
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * Seats booked of the seats there are, for the CMS: "5 of 12".
+     */
+    public function getBookedLabel(): string
+    {
+        $seats = (int) $this->Seats;
+        $booked = $this->bookedSeats();
+
+        return $seats > 0
+            ? _t(__CLASS__ . '.BookedOf', '{booked} of {seats}', ['booked' => $booked, 'seats' => $seats])
+            : (string) $booked;
+    }
+
+    /**
+     * Where the session stands, for the CMS: past, closed, full, goes ahead, how many it still needs, or open.
+     */
+    public function getBookingStatus(): string
+    {
+        if ($this->getStartDateTimeObject() && !$this->isUpcoming()) {
+            return _t(__CLASS__ . '.StatusPast', 'Past');
+        }
+        if ((bool) $this->IsClosed) {
+            return _t(__CLASS__ . '.StatusClosed', 'Closed');
+        }
+        if ($this->seatsLeft() === 0) {
+            return _t(__CLASS__ . '.StatusFull', 'Full');
+        }
+        if ($this->getGoesAhead()) {
+            return _t(__CLASS__ . '.StatusGoesAhead', 'Goes ahead');
+        }
+        $toGo = $this->seatsToGo();
+        if ($toGo > 0) {
+            return _t(__CLASS__ . '.StatusNeedsMore', 'Needs {count} more', ['count' => $toGo]);
+        }
+
+        return _t(__CLASS__ . '.StatusOpen', 'Open');
+    }
+
+    /**
      * Whether silvershop/stock keeps stock for this session.
      */
     private function hasStockRecords(): bool
@@ -327,14 +472,19 @@ class ClassSession extends Variation
     }
 
     /**
-     * More seats: tell who is on the waitlist.
+     * More seats, or open again: tell who is on the waitlist.
      */
     protected function onAfterWrite(): void
     {
         parent::onAfterWrite();
 
-        $seats = $this->getChangedFields(['Seats'], self::CHANGE_VALUE)['Seats'] ?? null;
-        if ($seats !== null && (int) $seats['after'] > (int) $seats['before']) {
+        $changed = $this->getChangedFields(['Seats', 'IsClosed'], self::CHANGE_VALUE);
+        $seats = $changed['Seats'] ?? null;
+        $closed = $changed['IsClosed'] ?? null;
+        if (
+            ($seats !== null && (int) $seats['after'] > (int) $seats['before'])
+            || ($closed !== null && (bool) $closed['before'] && !(bool) $closed['after'])
+        ) {
             Waitlist::create()->seatsFreed($this);
         }
     }

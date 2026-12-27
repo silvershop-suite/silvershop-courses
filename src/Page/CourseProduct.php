@@ -118,7 +118,7 @@ class CourseProduct extends Product
 
         $withoutSeats = 0;
         foreach ($this->UpcomingSessions() as $session) {
-            if ((int) $session->Seats < 1 && !$session->canPurchase()) {
+            if ((int) $session->Seats < 1 && !(bool) $session->IsClosed && !$session->canPurchase()) {
                 $withoutSeats++;
             }
         }
@@ -179,6 +179,23 @@ class CourseProduct extends Product
                 'title' => _t(ClassSession::class . '.Seats', 'Seats'),
                 'callback' => fn ($record, $column): NumericField =>
                     NumericField::create($column)->setAttribute('style', 'width:5em'),
+            ],
+            'MinSeats' => [
+                'title' => _t(ClassSession::class . '.MinSeats', 'Goes ahead from'),
+                'callback' => fn ($record, $column): NumericField =>
+                    NumericField::create($column)->setAttribute('style', 'width:5em'),
+            ],
+            'BookedLabel' => [
+                'title' => _t(ClassSession::class . '.BookedColumn', 'Booked'),
+                'field' => ReadonlyField::class,
+            ],
+            'BookingStatus' => [
+                'title' => _t(ClassSession::class . '.StatusColumn', 'Status'),
+                'field' => ReadonlyField::class,
+            ],
+            'IsClosed' => [
+                'title' => _t(ClassSession::class . '.ClosedColumn', 'Closed'),
+                'field' => CheckboxField::class,
             ],
         ];
 

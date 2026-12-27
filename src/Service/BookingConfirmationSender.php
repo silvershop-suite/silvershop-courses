@@ -15,8 +15,8 @@ use SilverStripe\Model\ArrayData;
 use SilverStripe\SiteConfig\SiteConfig;
 
 /**
- * Sends the booking-confirmation email for a paid order that contains course lines, with the .ics calendar invite
- * attached and an "add to calendar" link per session.
+ * Sends the booking-confirmation email for an order with course lines (paid, or placed to pay on the day), with the
+ * .ics calendar invite attached and an "add to calendar" link per session.
  *
  * Self-contained: it does not depend on silvershop-suite/order-notifications and uses its own sender resolution, so it works on a bare core install. Every step is guarded; a failure here never
  * disturbs the settled payment.
@@ -82,6 +82,7 @@ class BookingConfirmationSender
         return ArrayData::create([
             'Order' => $order,
             'CourseItems' => $courseItems,
+            'PaysOnTheDay' => $order->hasMethod('getPaysOnTheDay') && $order->getPaysOnTheDay(),
             'SiteConfig' => SiteConfig::current_site_config(),
         ]);
     }

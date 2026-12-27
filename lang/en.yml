@@ -34,6 +34,30 @@ en:
     WhenColumn: 'When'
     FormatColumn: 'Format'
     PriceColumn: 'Price'
+    MinSeats: 'Goes ahead from'
+    MinSeatsDesc: 'The number of people this session needs. Once that many have booked, customers see that it goes ahead. Empty: no minimum. Nothing is cancelled by itself.'
+    IsClosed: 'Closed for booking'
+    IsClosedDesc: 'Nobody can book it any more, for instance when it is full through bookings made by phone. Customers see it as full.'
+    Full: 'full'
+    GoesAhead: 'goes ahead'
+    SeatsLeft:
+      one: '{count} seat left'
+      other: '{count} seats left'
+    BookedOf: '{booked} of {seats}'
+    BookedColumn: 'Booked'
+    StatusColumn: 'Status'
+    StatusClosed: 'Closed'
+    StatusFull: 'Full'
+    StatusGoesAhead: 'Goes ahead'
+    StatusNeedsMore: 'Needs {count} more'
+    RefusePast: 'This date has passed.'
+    RefuseFull: 'This date is full.'
+    RefuseOnlyLeft:
+      one: 'Only {count} seat left on this date.'
+      other: 'Only {count} seats left on this date.'
+    StatusPast: 'Past'
+    StatusOpen: 'Open'
+    ClosedColumn: 'Closed'
   SilverShop\Courses\Model\CourseLocation:
     SINGULARNAME: 'Course location'
     PLURALNAME: 'Course locations'
@@ -51,7 +75,6 @@ en:
     db_Seat: 'Seat'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Choose a date'
-    SoldOut: 'sold out'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} can''t be booked any more.'
     SessionFull: '{session} has {left} seat(s) left. Change the number in your cart.'
@@ -66,6 +89,7 @@ en:
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Session'
     Attendees: 'Attendees'
+    AttendeeSeat: 'Attendee {seat}'
   SilverShop\Courses\Service\IcsGenerator:
     Attendees: 'Attendees'
   SilverShop\Courses\Service\BookingConfirmationSender:
@@ -77,5 +101,8 @@ en:
     Where: 'Where'
     JoinLink: 'Join link'
     Attached: 'A calendar invite (.ics) is attached to this email.'
+    PayOnTheDay: 'You pay on the day.'
   SilverShop\Courses\Admin\CourseLocationAdmin:
     MENUTITLE: 'Course venues'
+  Gateway:
+    PayOnTheDay: 'Pay on the day'

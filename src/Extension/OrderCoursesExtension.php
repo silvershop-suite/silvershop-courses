@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace SilverShop\Courses\Extension;
 
 use Psr\Log\LoggerInterface;
+use SilverShop\Cart\CartItemModificationContext;
+use SilverShop\Cart\CartItemModificationOutcome;
 use SilverShop\Courses\Model\ClassSession;
 use SilverShop\Courses\Page\CourseProduct;
 use SilverShop\Courses\Service\BookingConfirmationSender;
@@ -14,6 +16,8 @@ use SilverStripe\Core\Extension;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\FieldType\DBDatetime;
+use SilverStripe\ORM\Queries\SQLUpdate;
 
 /**
  * Applied to {@link \SilverShop\Model\Order}. When a booking is cancelled it tells the waitlist ({@link Waitlist}).
@@ -24,6 +28,10 @@ use SilverStripe\ORM\DataObject;
  *     module ships no LMS; this is its single, documented content-delivery boundary.
  *  2. Sends the booking-confirmation email with the .ics calendar invite (config-gated). There are no reminders.
  *
+ * A booking the customer pays on the day ({@see $pay_on_the_day}) gets that email when it is placed instead. Either way
+ * it goes once: marking the order as paid later doesn't send it again.
+ *
+ * @property ?string $CourseBookingEmailSent
  * @extends Extension<\SilverShop\Model\Order>
  */
 class OrderCoursesExtension extends Extension
@@ -35,6 +43,22 @@ class OrderCoursesExtension extends Extension
      * to let silvershop-suite/order-notifications own the booking email instead.
      */
     private static bool $send_booking_confirmation = true;
+
+    /**
+     * Let the customer choose to pay on the day, for a cart with nothing but courses: the payment method
+     * {@see self::PAY_ON_THE_DAY} (omnipay's Manual gateway, so `omnipay/manual` must be installed). The booking is
+     * placed unpaid and holds its seats; staff mark it as paid when the money is in.
+     */
+    private static bool $pay_on_the_day = false;
+
+    /**
+     * The payment method for paying on the day, as it is stored on the payment. Its label: `Gateway.PayOnTheDay`.
+     */
+    public const PAY_ON_THE_DAY = 'PayOnTheDay';
+
+    private static array $db = [
+        'CourseBookingEmailSent' => 'Datetime',
+    ];
 
     /**
      * React to a paid order: fire the access-granted seam per course line, then send the booking confirmation.
@@ -52,16 +76,59 @@ class OrderCoursesExtension extends Extension
             $order->extend('onCourseAccessGranted', $member, $product, $session, $item);
         }
 
-        if ($this->hasCourseItems() && (bool) static::config()->get('send_booking_confirmation')) {
-            try {
-                Injector::inst()->get(BookingConfirmationSender::class)->send($order);
-            } catch (\Throwable $e) {
-                // A failed booking email must never roll back a settled payment: log it, so staff can send it again.
-                Injector::inst()->get(LoggerInterface::class)->error(
-                    sprintf('Courses, order %d: the booking confirmation could not be sent', $order->ID),
-                    ['exception' => $e]
-                );
+        $this->sendBookingConfirmation();
+    }
+
+    /**
+     * Placed to pay on the day: the booking is confirmed now, not when the money is in.
+     */
+    public function onPlaceOrder(): void
+    {
+        if ($this->getPaysOnTheDay()) {
+            $this->sendBookingConfirmation();
+        }
+    }
+
+    /**
+     * Whether the customer chose to pay on the day (the latest payment is {@see self::PAY_ON_THE_DAY}).
+     */
+    public function getPaysOnTheDay(): bool
+    {
+        $payment = $this->getOwner()->Payments()->sort('ID', 'DESC')->first();
+
+        return $payment && (string) $payment->Gateway === self::PAY_ON_THE_DAY;
+    }
+
+    /**
+     * Send the booking email, once per order. A failure is logged and never thrown: it must not roll back a payment
+     * or the placing of an order.
+     */
+    private function sendBookingConfirmation(): void
+    {
+        $order = $this->getOwner();
+        if (
+            !$this->hasCourseItems()
+            || !(bool) static::config()->get('send_booking_confirmation')
+            || $order->getField('CourseBookingEmailSent')
+        ) {
+            return;
+        }
+
+        try {
+            if (!Injector::inst()->get(BookingConfirmationSender::class)->send($order)) {
+                return;
             }
+            // Straight to the database: this runs inside core's placing and paying, which write the order themselves.
+            $now = DBDatetime::now()->getValue();
+            $table = DataObject::getSchema()->tableForField($order::class, 'CourseBookingEmailSent');
+            SQLUpdate::create('"' . $table . '"', ['"CourseBookingEmailSent"' => $now], ['"ID"' => $order->ID])
+                ->execute();
+            $order->setField('CourseBookingEmailSent', $now);
+        } catch (\Throwable $e) {
+            Injector::inst()->get(LoggerInterface::class)->error(
+                sprintf('Courses, order %d: the booking confirmation could not be sent', $order->ID),
+                ['exception' => $e]
+            );
         }
     }
 
@@ -118,6 +185,32 @@ class OrderCoursesExtension extends Extension
         }
 
         return $list;
+    }
+
+    /**
+     * A date that is full, has passed, or has fewer seats left than asked: the cart says so, on the course page and in
+     * the cart, instead of core's "This Session cannot be purchased". A module that already refused it has the last
+     * word.
+     */
+    public function updateCartItemModification(
+        CartItemModificationContext $context,
+        CartItemModificationOutcome $outcome
+    ): void {
+        $session = $context->buyable;
+        if (
+            $outcome->abort
+            || $context->operation === CartItemModificationContext::OP_REMOVE
+            || !$session instanceof ClassSession
+        ) {
+            return;
+        }
+
+        $message = $session->refusal($outcome->lineQuantityAfter ?? $context->proposedLineTotalQuantity);
+        if ($message !== null) {
+            $outcome->abort = true;
+            $outcome->message = $message;
+            $outcome->messageType = 'bad';
+        }
     }
 
     /**

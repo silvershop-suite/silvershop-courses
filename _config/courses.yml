@@ -41,3 +41,12 @@ SilverStripe\Core\Injector\Injector:
 SilverShop\Page\CheckoutPageController:
   extensions:
     - SilverShop\Courses\Extension\SteppedCheckoutExtension
+    # "Pay on the day" for a cart with only courses, when OrderCoursesExtension.pay_on_the_day is on.
+    - SilverShop\Courses\Extension\PayOnTheDayExtension
+
+# The payment method for paying on the day: omnipay's Manual gateway under its own name, so it has its own label
+# (Gateway.PayOnTheDay) and staff mark it as paid like any manual payment. Only offered when switched on.
+SilverStripe\Omnipay\GatewayInfo:
+  PayOnTheDay:
+    gateway_class: Manual
+    is_manual: true
