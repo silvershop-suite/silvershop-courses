@@ -43,6 +43,13 @@ SilverShop\Page\CheckoutPageController:
     - SilverShop\Courses\Extension\SteppedCheckoutExtension
     # "Pay on the day" for a cart with only courses, when OrderCoursesExtension.pay_on_the_day is on.
     - SilverShop\Courses\Extension\PayOnTheDayExtension
+    # The last seat can't be taken twice: lock the sessions and check the cart again when a checkout form is sent.
+    - SilverShop\Courses\Extension\CheckoutSeatsExtension
+
+# While the customer pays, the seats of the cart are held (OrderCoursesExtension.seat_hold_minutes).
+SilverStripe\Omnipay\Model\Payment:
+  extensions:
+    - SilverShop\Courses\Extension\PaymentSeatHoldExtension
 
 # The payment method for paying on the day: omnipay's Manual gateway under its own name, so it has its own label
 # (Gateway.PayOnTheDay) and staff mark it as paid like any manual payment. Only offered when switched on.

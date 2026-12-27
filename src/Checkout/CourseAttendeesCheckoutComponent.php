@@ -329,9 +329,15 @@ class CourseAttendeesCheckoutComponent extends CheckoutComponent
     {
         if ($item->hasMethod('getCourseSession') && ($session = $item->getCourseSession())) {
             $product = $item->Product();
-            $productTitle = ($product && $product->exists()) ? $product->Title . ' — ' : '';
+            if (!$product || !$product->exists()) {
+                return $session->getTitle();
+            }
 
-            return $productTitle . $session->getTitle();
+            return _t(
+                __CLASS__ . '.ItemLabel',
+                '{course} — {session}',
+                ['course' => (string) $product->Title, 'session' => $session->getTitle()]
+            );
         }
 
         return (string) $item->Title;

@@ -101,4 +101,46 @@ class CourseProductTest extends SapphireTest
         $course->Format = 'Online';
         $this->assertSame('Online', $course->getFormatNice());
     }
+
+    /**
+     * A course with sessions is booked per session: without any it isn't for sale, not as a plain product either.
+     */
+    public function testACourseWithoutSessionsIsNotForSale(): void
+    {
+        $course = CourseProduct::create(['Title' => 'Pottery', 'BasePrice' => 45, 'AllowPurchase' => true]);
+        $course->write();
+        $this->assertFalse($course->canPurchase());
+        $this->assertFalse($course->hasBookableSessions());
+
+        $course->IsSelfPaced = true;
+        $course->write();
+        $this->assertTrue($course->canPurchase(), 'self-paced is bought as itself');
+    }
+
+    /**
+     * Only sessions that are still to come are dates to book.
+     */
+    public function testOnlyUpcomingSessionsAreBookable(): void
+    {
+        $course = CourseProduct::create(['Title' => 'Pottery', 'BasePrice' => 45, 'AllowPurchase' => true]);
+        $course->write();
+        ClassSession::create([
+            'ProductID' => $course->ID,
+            'StartDateTime' => '2000-01-01 10:00:00',
+            'Price' => 45,
+            'Seats' => 5,
+        ])->write();
+
+        $this->assertFalse($course->hasBookableSessions());
+        $this->assertFalse($course->canPurchase(), 'its only session has passed');
+
+        ClassSession::create([
+            'ProductID' => $course->ID,
+            'StartDateTime' => '2099-01-01 10:00:00',
+            'Price' => 45,
+            'Seats' => 5,
+        ])->write();
+        $this->assertTrue($course->hasBookableSessions());
+        $this->assertTrue($course->canPurchase());
+    }
 }

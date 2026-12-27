@@ -78,6 +78,26 @@ getAvailabilityNote()`): "full", "goes ahead", and "2 seats left" once `ClassSes
 left. Adding more seats than there are says so ("This date is full.", "Only 1 seat left on this date."), in the cart's
 own check, so also when a theme adds to the cart without reloading the page and on the cart page.
 
+### The last seat goes once
+
+Two customers can't both book the last seat:
+
+- **While a customer pays online, the seats of the cart are held** for `OrderCoursesExtension.seat_hold_minutes` (15):
+  from the moment the payment starts, nobody else can take them. A payment that comes back within that time finds
+  them free; one that is given up frees them once the time is over.
+- **When a checkout form is sent with courses in the cart, the sessions are locked** (a database lock per session, on
+  MySQL through Silverstripe's `Database::getLock()`) and the cart is checked again. A customer who sends at the same
+  moment as another waits for the other one and then finds the seat taken: core takes the line out and says so.
+
+Held seats count as taken for whoever else wants them, not for the minimum ("goes ahead") and not as "booked" in the
+CMS: only placed orders are bookings.
+
+### A course without dates
+
+A course that isn't self-paced is booked per session. Without upcoming sessions it can't be bought, and its page shows
+"There are no dates to book at the moment." instead of the form (no quantity, no button), so it is never sold as a
+plain product without a date.
+
 ### Waitlist
 
 With `silvershop-suite/stock-alerts` a customer can leave an email address at a full session. The form comes with
@@ -145,6 +165,8 @@ SilverShop\Courses\Extension\OrderCoursesExtension:
   send_booking_confirmation: false
   # Offer "pay on the day" for a cart with only courses (needs omnipay/manual)
   pay_on_the_day: false
+  # Minutes the seats of a cart stay held once its payment has started (0: not held)
+  seat_hold_minutes: 15
 
 # Show "2 seats left" in the date choice once this many or fewer are left (0: never)
 SilverShop\Courses\Model\ClassSession:

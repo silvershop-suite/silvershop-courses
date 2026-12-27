@@ -75,6 +75,7 @@ es:
     db_Seat: 'Plaza'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Elige una fecha'
+    NoDates: 'En este momento no hay fechas para reservar.'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} ya no se puede reservar.'
     SessionFull: 'A {session} le quedan {left} plaza(s). Cambie la cantidad en el carrito.'
@@ -86,6 +87,7 @@ es:
     NameRequired: 'Introduce un nombre para el asistente {seat} de {session}.'
     EmailRequired: 'Introduce un correo electrónico para el asistente {seat} de {session}.'
     EmailInvalid: 'Introduce un correo electrónico válido para el asistente {seat} de {session}.'
+    ItemLabel: '{course} — {session}'
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Sesión'
     Attendees: 'Asistentes'

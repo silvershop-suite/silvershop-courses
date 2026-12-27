@@ -31,7 +31,11 @@ use SilverStripe\ORM\Queries\SQLUpdate;
  * A booking the customer pays on the day ({@see $pay_on_the_day}) gets that email when it is placed instead. Either way
  * it goes once: marking the order as paid later doesn't send it again.
  *
+ * While the customer pays, the seats of the cart are held ({@see $seat_hold_minutes}), so nobody else can take them; a
+ * payment that comes back within that time finds them still free.
+ *
  * @property ?string $CourseBookingEmailSent
+ * @property ?string $CourseSeatsHeldUntil
  * @extends Extension<\SilverShop\Model\Order>
  */
 class OrderCoursesExtension extends Extension
@@ -56,8 +60,14 @@ class OrderCoursesExtension extends Extension
      */
     public const PAY_ON_THE_DAY = 'PayOnTheDay';
 
+    /**
+     * How long the seats of a cart stay held once its payment has started, in minutes. 0: not held.
+     */
+    private static int $seat_hold_minutes = 15;
+
     private static array $db = [
         'CourseBookingEmailSent' => 'Datetime',
+        'CourseSeatsHeldUntil' => 'Datetime',
     ];
 
     /**
@@ -97,6 +107,24 @@ class OrderCoursesExtension extends Extension
         $payment = $this->getOwner()->Payments()->sort('ID', 'DESC')->first();
 
         return $payment && (string) $payment->Gateway === self::PAY_ON_THE_DAY;
+    }
+
+    /**
+     * Hold the seats of this cart from now on ({@see $seat_hold_minutes}): its payment has started. Called when a
+     * payment is written for the order ({@see PaymentSeatHoldExtension}).
+     */
+    public function holdCourseSeats(): void
+    {
+        $order = $this->getOwner();
+        $minutes = (int) static::config()->get('seat_hold_minutes');
+        if ($minutes < 1 || !$order->IsCart() || !$this->hasCourseItems()) {
+            return;
+        }
+
+        $until = date('Y-m-d H:i:s', DBDatetime::now()->getTimestamp() + $minutes * 60);
+        $table = DataObject::getSchema()->tableForField($order::class, 'CourseSeatsHeldUntil');
+        SQLUpdate::create('"' . $table . '"', ['"CourseSeatsHeldUntil"' => $until], ['"ID"' => $order->ID])->execute();
+        $order->setField('CourseSeatsHeldUntil', $until);
     }
 
     /**

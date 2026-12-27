@@ -75,6 +75,7 @@ de:
     db_Seat: 'Platz'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Datum wählen'
+    NoDates: 'Zurzeit gibt es keine buchbaren Termine.'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} kann nicht mehr gebucht werden.'
     SessionFull: '{session} hat noch {left} freie(n) Platz/Plätze. Ändern Sie die Anzahl im Warenkorb.'
@@ -86,6 +87,7 @@ de:
     NameRequired: 'Bitte geben Sie einen Namen für Teilnehmer {seat} von {session} ein.'
     EmailRequired: 'Bitte geben Sie eine E-Mail für Teilnehmer {seat} von {session} ein.'
     EmailInvalid: 'Bitte geben Sie eine gültige E-Mail für Teilnehmer {seat} von {session} ein.'
+    ItemLabel: '{course} — {session}'
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Termin'
     Attendees: 'Teilnehmer'

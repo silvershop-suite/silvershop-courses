@@ -75,6 +75,7 @@ nl:
     db_Seat: 'Plaats'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Kies een datum'
+    NoDates: 'Er zijn op dit moment geen data te boeken.'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} is niet meer te boeken.'
     SessionFull: '{session} heeft nog {left} plaats(en). Pas het aantal in de winkelwagen aan.'
@@ -86,6 +87,7 @@ nl:
     NameRequired: 'Vul een naam in voor deelnemer {seat} van {session}.'
     EmailRequired: 'Vul een e-mailadres in voor deelnemer {seat} van {session}.'
     EmailInvalid: 'Vul een geldig e-mailadres in voor deelnemer {seat} van {session}.'
+    ItemLabel: '{course} — {session}'
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Sessie'
     Attendees: 'Deelnemers'

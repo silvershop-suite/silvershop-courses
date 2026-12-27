@@ -19,6 +19,7 @@ use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Forms\TabSet;
 use SilverStripe\Model\List\SS_List;
 use SilverStripe\ORM\FieldType\DBDatetime;
+use SilverStripe\Security\Member;
 use Symbiote\GridFieldExtensions\GridFieldEditableColumns;
 use Symbiote\GridFieldExtensions\GridFieldOrderableRows;
 
@@ -217,11 +218,24 @@ class CourseProduct extends Product
     }
 
     /**
-     * Whether this course sells scheduled seats (has at least one session and is not self-paced).
+     * Whether this course has dates to book now: not self-paced, with at least one upcoming session.
      */
     public function hasBookableSessions(): bool
     {
-        return !$this->IsSelfPaced && $this->Sessions()->exists();
+        return !$this->IsSelfPaced && $this->UpcomingSessions()->exists();
+    }
+
+    /**
+     * A course with sessions is booked per session, never as itself: without a session it can't be bought (core would
+     * else sell it as a plain product, without a date). A self-paced course is bought as itself.
+     */
+    public function canPurchase(?Member $member = null, int $quantity = 1): bool
+    {
+        if (!(bool) $this->IsSelfPaced && !$this->Sessions()->exists()) {
+            return false;
+        }
+
+        return parent::canPurchase($member, $quantity);
     }
 
     /**

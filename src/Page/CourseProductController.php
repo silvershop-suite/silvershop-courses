@@ -21,7 +21,8 @@ class CourseProductController extends ProductController
     {
         $product = $this->data();
 
-        if ($product instanceof CourseProduct && $product->hasBookableSessions()) {
+        // Also without dates: the course form then says there is nothing to book, instead of core's plain form.
+        if ($product instanceof CourseProduct && !(bool) $product->IsSelfPaced) {
             return CourseAddProductForm::class;
         }
 

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace SilverShop\Courses\Model;
 
+use SilverShop\Cart\ShoppingCart;
 use SilverShop\Courses\Service\Waitlist;
 use SilverShop\Model\Order;
 use SilverShop\Model\Variation\Variation;
+use SilverStripe\Control\Controller;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\DatetimeField;
 use SilverStripe\Forms\DropdownField;
@@ -270,9 +272,35 @@ class ClassSession extends Variation
     }
 
     /**
-     * The seats of placed orders that aren't cancelled.
+     * The seats that are taken: of placed orders that aren't cancelled, and of carts whose payment has started and whose
+     * hold hasn't run out ({@see \SilverShop\Courses\Extension\OrderCoursesExtension::$seat_hold_minutes}). The
+     * customer's own cart doesn't count against itself.
      */
-    public function bookedSeats(): int
+    public function bookedSeats(?int $exceptOrderID = null): int
+    {
+        if (!$this->isInDB()) {
+            return 0;
+        }
+
+        $placed = $this->placedSeats();
+
+        $held = OrderItem::get()->filter([
+            'ProductVariationID' => $this->ID,
+            'Order.Status' => 'Cart',
+            'Order.CourseSeatsHeldUntil:GreaterThan' => DBDatetime::now()->getValue(),
+        ]);
+        $except = $exceptOrderID ?? self::currentCartID();
+        if ($except > 0) {
+            $held = $held->exclude('OrderID', $except);
+        }
+
+        return $placed + (int) $held->sum('Quantity');
+    }
+
+    /**
+     * The seats of placed orders that aren't cancelled: the bookings, without the seats held while paying.
+     */
+    public function placedSeats(): int
     {
         if (!$this->isInDB()) {
             return 0;
@@ -281,6 +309,21 @@ class ClassSession extends Variation
         return (int) OrderItem::get()
             ->filter(['ProductVariationID' => $this->ID, 'Order.Status' => self::bookedStatuses()])
             ->sum('Quantity');
+    }
+
+    /**
+     * The cart of the customer of this request, or 0.
+     */
+    private static function currentCartID(): int
+    {
+        try {
+            $session = Controller::curr()?->getRequest()?->getSession();
+        } catch (\Throwable) {
+            // No request or no session (a task, the command line).
+            return 0;
+        }
+
+        return $session ? (int) $session->get((string) ShoppingCart::config()->get('cartid_session_name')) : 0;
     }
 
     /**
@@ -321,7 +364,7 @@ class ClassSession extends Variation
     {
         $minimum = (int) $this->MinSeats;
 
-        return $minimum > 0 && $this->bookedSeats() >= $minimum;
+        return $minimum > 0 && $this->placedSeats() >= $minimum;
     }
 
     /**
@@ -331,7 +374,7 @@ class ClassSession extends Variation
     {
         $minimum = (int) $this->MinSeats;
 
-        return $minimum > 0 ? max(0, $minimum - $this->bookedSeats()) : 0;
+        return $minimum > 0 ? max(0, $minimum - $this->placedSeats()) : 0;
     }
 
     /**
@@ -398,7 +441,7 @@ class ClassSession extends Variation
     public function getBookedLabel(): string
     {
         $seats = (int) $this->Seats;
-        $booked = $this->bookedSeats();
+        $booked = $this->placedSeats();
 
         return $seats > 0
             ? _t(__CLASS__ . '.BookedOf', '{booked} of {seats}', ['booked' => $booked, 'seats' => $seats])

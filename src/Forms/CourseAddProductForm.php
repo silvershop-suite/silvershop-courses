@@ -9,7 +9,9 @@ use SilverShop\Courses\Page\CourseProduct;
 use SilverShop\Forms\AddProductForm;
 use SilverShop\Page\ProductController;
 use SilverStripe\Control\RequestHandler;
+use SilverStripe\Core\Convert;
 use SilverStripe\Forms\FieldList;
+use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\OptionsetField;
 use SilverStripe\Forms\Validation\RequiredFieldsValidator;
 
@@ -26,6 +28,11 @@ class CourseAddProductForm extends AddProductForm
     public function __construct(RequestHandler $requestHandler, string $name = 'CourseAddProductForm')
     {
         parent::__construct($requestHandler, $name);
+        if (!$this->hasDates($requestHandler)) {
+            // Nothing to book: a notice, no button.
+            $this->setActions(FieldList::create());
+            $this->setValidator(null);
+        }
         $this->extend('updateCourseAddProductForm');
     }
 
@@ -41,6 +48,16 @@ class CourseAddProductForm extends AddProductForm
             return $fieldList;
         }
 
+        if (!$product->hasBookableSessions()) {
+            return FieldList::create(LiteralField::create(
+                'NoDates',
+                '<p class="silvershop-course-no-dates">' . Convert::raw2xml(_t(
+                    __CLASS__ . '.NoDates',
+                    'There are no dates to book at the moment.'
+                )) . '</p>'
+            ));
+        }
+
         $source = [];
         foreach ($product->UpcomingSessions() as $session) {
             $source[$session->ID] = $this->sessionOptionLabel($session);
@@ -54,6 +71,19 @@ class CourseAddProductForm extends AddProductForm
         $fieldList->unshift($picker);
 
         return $fieldList;
+    }
+
+    /**
+     * Whether the course of this page has upcoming dates.
+     */
+    private function hasDates(RequestHandler $controller): bool
+    {
+        if (!$controller instanceof ProductController) {
+            return true;
+        }
+        $product = $controller->data();
+
+        return !$product instanceof CourseProduct || $product->hasBookableSessions();
     }
 
     public function getBuyable($data = null)

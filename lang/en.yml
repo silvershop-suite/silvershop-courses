@@ -75,6 +75,7 @@ en:
     db_Seat: 'Seat'
   SilverShop\Courses\Forms\CourseAddProductForm:
     ChooseSession: 'Choose a date'
+    NoDates: 'There are no dates to book at the moment.'
   SilverShop\Courses\Checkout\CourseAttendeesCheckoutComponent:
     SessionUnavailable: '{session} can''t be booked any more.'
     SessionFull: '{session} has {left} seat(s) left. Change the number in your cart.'
@@ -86,6 +87,7 @@ en:
     NameRequired: 'Please enter a name for attendee {seat} of {session}.'
     EmailRequired: 'Please enter an email for attendee {seat} of {session}.'
     EmailInvalid: 'Please enter a valid email for attendee {seat} of {session}.'
+    ItemLabel: '{course} — {session}'
   SilverShop\Courses\Extension\OrderItemCoursesExtension:
     Session: 'Session'
     Attendees: 'Attendees'
